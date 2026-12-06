@@ -242,7 +242,7 @@ class _HeroCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 48,
                       height: 1.2,
-                      fontWeight: FontWeight.w650,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                       letterSpacing: -2,
                       fontFeatures: [FontFeature.tabularFigures()],
