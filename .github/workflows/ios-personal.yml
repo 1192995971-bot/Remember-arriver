@@ -1,0 +1,114 @@
+name: 别忘拿 · 个人免费版 IPA
+
+# 不需要 Apple Developer Program，也不需要任何 Secret。
+# 产出「未签名 IPA」，由使用者用自己的免费 Apple ID 通过
+# Sideloadly / AltStore / SideStore 重签名后装到自己的 iPhone。
+# 说明见 IOS_PERSONAL_INSTALL.md。
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: Bundle ID（免费账号下建议保持不变，避免多占 App ID 名额）
+        required: true
+        default: 'com.biewangna.personal'
+      version:
+        description: 产物版本标记
+        required: true
+        default: 'v0.1.0-personal'
+      publish_release:
+        description: 是否同时发布到 GitHub Releases
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  personal:
+    name: 生成未签名 IPA（免费 Apple ID 可用）
+    runs-on: macos-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 补齐工程骨架
+        run: bash ci/scaffold.sh
+
+      - name: 配置个人免费版 Xcode 工程
+        env:
+          PERSONAL_BUNDLE_ID: ${{ inputs.bundle_id }}
+        run: |
+          gem install xcodeproj --no-document
+          ruby ci/ios_personal.rb
+
+      - name: 获取依赖
+        run: flutter pub get
+
+      - name: 运行单元测试
+        run: flutter test
+
+      - name: 编译 iOS Release（无签名）
+        run: flutter build ios --release --no-codesign
+
+      - name: 打包未签名 IPA
+        run: |
+          set -euo pipefail
+          APP="$(find build/ios -maxdepth 4 -type d -name 'Runner.app' | head -n 1)"
+          test -n "$APP" || { echo "::error::未找到 Runner.app"; exit 1; }
+          echo "使用 App 包：$APP"
+          STAGE="$RUNNER_TEMP/ipa-stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP" "$STAGE/Payload/Runner.app"
+          (cd "$STAGE" && zip -qry "$GITHUB_WORKSPACE/biewangna-personal-unsigned.ipa" Payload)
+          shasum -a 256 biewangna-personal-unsigned.ipa > biewangna-personal-unsigned.ipa.sha256
+          ls -lh biewangna-personal-unsigned.ipa*
+
+      - name: 上传 IPA 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: biewangna-personal-unsigned-ipa
+          path: |
+            biewangna-personal-unsigned.ipa
+            biewangna-personal-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: 发布到 Releases
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: 别忘拿 个人免费版 IPA ${{ inputs.version }}
+          body: |
+            面向「没有 Apple Developer 账号、只想自己用」的 iOS 安装包。
+
+            - 这是**未签名 IPA**，不能直接点开安装；需要用自己的免费 Apple ID 通过 Sideloadly / AltStore / SideStore 重签名后安装。
+            - 个人版已去掉 App Groups / Share Extension / App Intents，改用 `biewangna://import?text=` 与剪贴板粘贴导入，免费账号重签名后功能可用。
+            - 免费 Apple ID 的签名有效期为 7 天，到期前刷新即可，刷新不会删除 App 内的包裹数据。
+            - 详细步骤见仓库 [IOS_PERSONAL_INSTALL.md](https://github.com/${{ github.repository }}/blob/main/IOS_PERSONAL_INSTALL.md)。
+            - `.sha256` 为安装包校验文件。
+
+            仅限本人设备个人使用，请勿分发或用于安装来路不明的 IPA。
+          draft: false
+          prerelease: true
+          files: |
+            biewangna-personal-unsigned.ipa
+            biewangna-personal-unsigned.ipa.sha256
+
+      - name: 输出构建摘要
+        run: |
+          echo "### 个人免费版未签名 IPA 已生成" >> "$GITHUB_STEP_SUMMARY"
+          echo "Bundle ID：${{ inputs.bundle_id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "产物：Actions Artifacts 中的 biewangna-personal-unsigned-ipa" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ inputs.publish_release }}" = "true" ]; then
+            echo "同时已发布到 Releases：${{ inputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "下一步：按 IOS_PERSONAL_INSTALL.md 用自己的免费 Apple ID 签名安装。" >> "$GITHUB_STEP_SUMMARY"

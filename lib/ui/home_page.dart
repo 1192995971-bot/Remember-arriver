@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/theme.dart';
 import '../data/models.dart';
@@ -161,15 +162,22 @@ class HomePage extends StatelessWidget {
     if (Theme.of(context).platform == TargetPlatform.iOS) {
       showDialog<void>(
         context: context,
-        builder: (_) => AlertDialog(
+        builder: (ctx) => AlertDialog(
           title: const Text('从短信导入'),
           content: const Text(
-            '推荐先在「我的 → iOS 自动导入」里设置一次快捷指令「信息」自动化，之后短信到达即自动入库。\n\n临时导入也可以在「信息」里打开快递短信 → 点分享按钮 → 选择「别忘拿」。',
+            '推荐在「快捷指令」里设置一次「信息」自动化，短信到达后通过打开 URL 自动入库。\n\n也可以直接复制短信全文，再点下面的「粘贴导入」。',
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('知道了'),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                _pasteImport(context);
+              },
+              child: const Text('粘贴导入'),
             ),
           ],
         ),
@@ -190,6 +198,28 @@ class HomePage extends StatelessWidget {
         SnackBar(content: Text(count == 0 ? '没有发现新的快递短信' : '已导入 $count 个快递包裹')),
       );
     }
+  }
+
+  /// iOS 个人免费版：不依赖 App Group / Share Extension，直接读剪贴板入库。
+  Future<void> _pasteImport(BuildContext context) async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text?.trim() ?? '';
+    if (!context.mounted) return;
+    if (text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('剪贴板里没有文字')),
+      );
+      return;
+    }
+    final results = await ParcelRepository.instance.ingestAll(text, force: true);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          results.isEmpty ? '未识别到快递短信' : '已导入 ${results.length} 个包裹',
+        ),
+      ),
+    );
   }
 }
 

@@ -92,9 +92,11 @@ class ParcelRepository {
     String body, {
     String? sender,
     DateTime? receivedAt,
+    bool force = false,
   }) async {
+    // force：用户主动粘贴导入时忽略「自动识别」开关。
     final uid = _userId;
-    if (uid == null || !autoImport.value) return const [];
+    if (uid == null || (!autoImport.value && !force)) return const [];
 
     final parsedList = SmsParser.parseAll(
       body,

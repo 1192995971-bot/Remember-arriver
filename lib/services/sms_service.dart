@@ -20,6 +20,19 @@ class SmsService {
   Stream<String> get onSms => _controller.stream;
 
   Future<void> start() async {
+    // 个人免费版 iOS：原生端通过 URL Scheme 收到短信后主动回调；
+    // 完整签名版走 App Group 队列，两者都汇入同一个 Stream。
+    try {
+      _method.setMethodCallHandler((call) async {
+        if (call.method == 'onSms') {
+          final text = call.arguments;
+          if (text is String && text.isNotEmpty) _controller.add(text);
+        }
+      });
+    } catch (e) {
+      debugPrint('SMS method channel init failed: $e');
+    }
+
     try {
       _event.receiveBroadcastStream().listen(
         (data) {

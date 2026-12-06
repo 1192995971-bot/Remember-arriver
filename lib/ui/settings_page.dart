@@ -176,7 +176,7 @@ class SettingsPage extends StatelessWidget {
                 _ToggleRow(
                   icon: Icons.sms_outlined,
                   title: '自动识别快递短信',
-                  subtitle: 'Android 自动监听，iOS 通过分享导入',
+                  subtitle: 'Android 自动监听，iOS 快捷指令 / 粘贴导入',
                   notifier: repo.autoImport,
                   onChanged: repo.setAutoImport,
                 ),
@@ -222,9 +222,10 @@ class SettingsPage extends StatelessWidget {
                           '2. 触发条件选「信息」，条件填「信息包含：快递」\n'
                           '   （可再加一条包含「取件」的自动化）\n'
                           '3. 运行方式选「立即运行」，关闭「运行前询问」\n'
-                          '4. 添加动作 → 搜索「别忘拿」→ 选「导入快递短信」\n'
-                          '5. 把动作的「短信内容」设为「快捷指令输入」\n\n'
-                          '之后匹配的短信到达时会自动交给本 App 解析入库，无需每次分享。iOS 不开放短信读取权限，这是苹果官方支持的自动化通道。',
+                          '4. 个人免费版：对「快捷指令输入」做「URL 编码」，\n'
+                          '   拼接 biewangna://import?text= 后「打开 URL」\n'
+                          '   完整签名版：添加动作 → 搜索「别忘拿」→「导入快递短信」\n\n'
+                          '详细配置见仓库 IOS_PERSONAL_INSTALL.md。iOS 不开放短信读取权限，快捷指令是苹果官方支持的自动化通道。',
                         ),
                       ),
                       actions: [
@@ -237,16 +238,16 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
                 _ActionRow(
-                  icon: Icons.ios_share_rounded,
-                  title: 'iOS 手动分享',
-                  subtitle: '短信 → 分享 → 别忘拿（兜底方式）',
+                  icon: Icons.content_paste_rounded,
+                  title: 'iOS 粘贴导入',
+                  subtitle: '复制短信全文 → 首页「导入短信」→ 粘贴导入',
                   action: '说明',
                   onTap: () => showDialog<void>(
                     context: context,
                     builder: (_) => AlertDialog(
                       title: const Text('手动导入'),
                       content: const Text(
-                        '在「信息」里打开快递短信，点左下角分享按钮，选择「别忘拿」，App 会自动识别取件码或运单号并入库。',
+                        '复制快递短信全文，回到首页点「导入短信」→「粘贴导入」，App 会自动识别取件码或运单号并入库，重复导入会去重。个人免费版无需分享扩展即可使用。',
                       ),
                       actions: [
                         TextButton(

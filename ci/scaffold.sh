@@ -79,6 +79,10 @@ cp "$SRC/ios/Runner/Runner.entitlements" ios/Runner/
 # App Intents 文件先复制进去，再由 workflow 用 ruby 注册进 Xcode Target。
 cp "$SRC/ios/Runner/ImportParcelSmsIntent.swift" ios/Runner/
 cp "$SRC/ios/Runner/BiewangnaShortcuts.swift" ios/Runner/
+# 个人免费版（无 App Group / 无扩展）用的 AppDelegate，由 ci/ios_personal.rb 覆盖启用。
+if [ -f "$SRC/ios/Runner/AppDelegate.personal.swift" ]; then
+  cp "$SRC/ios/Runner/AppDelegate.personal.swift" ios/Runner/
+fi
 
 # 分享扩展（兜底导入入口）与它的授权文件；target 本身由 ci/ios_targets.rb 注册。
 mkdir -p ios/ShareExtension

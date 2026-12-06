@@ -10,15 +10,19 @@
 - `test/sms_parser_test.dart`：18 个短信解析单元测试。
 - `.github/workflows/build.yml`：Android / iOS 云端编译验证。
 - `.github/workflows/publish.yml`：把 Debug APK 发布到 GitHub Releases。
-- `.github/workflows/ios-ipa.yml`：在 macOS runner 上导出可安装的签名 IPA。
+- `.github/workflows/ios-ipa.yml`：在 macOS runner 上导出可安装的签名 IPA（需付费开发者账号）。
+- `.github/workflows/ios-personal.yml`：无需任何 Secret，产出个人免费版**未签名 IPA**（免费 Apple ID 自签安装）。
 - `ci/scaffold.sh`：CI 中生成干净 Flutter 工程骨架并补齐本项目文件。
 - `ci/ios_targets.rb`：注册 App Intents、Share Extension 与 App Groups 授权。
+- `ci/ios_personal.rb`：精简 Xcode 工程，去掉 App Groups / 扩展 / entitlements。
+- `ios/Runner/AppDelegate.personal.swift`：个人版 URL Scheme 短信导入。
 - `IOS_SIGNING.md`：iOS 真机签名、Secrets 配置与安装指南。
+- `IOS_PERSONAL_INSTALL.md`：没有 Apple Developer 账号时的免费侧载安装指南。
 
 ## 核心能力
 
 - **Android**：申请短信接收 / 读取权限，自动监听新短信并入库。
-- **iOS**：系统不允许读取短信收件箱；使用「快捷指令 + App Intent 自动导入」，并以 Share Extension 作为兜底。
+- **iOS**：系统不允许读取短信收件箱。完整签名版用「快捷指令 + App Intent 自动导入」并以 Share Extension 兜底；个人免费版改用 URL Scheme `biewangna://import?text=` 与剪贴板粘贴导入，不依赖任何 entitlement，免费 Apple ID 重签后功能可用。
 - **短信解析**：支持有运单号、无运单号、取件码、丰巢柜、菜鸟驿站、一条短信多件、代签收、营销短信过滤等真实格式。
 - **去重**：运单号优先，其次取件码，最后使用正文指纹；多取件码短信会拆成多个包裹。
 - **账号**：仅微信授权入口，本地演示登录；数据按 `userId` 隔离，不接服务端。
@@ -50,7 +54,16 @@ flutter run
 
 Android 安装包仅通过 GitHub Releases 分发。GitHub Packages 面向 npm、Maven、Docker/OCI 等开发依赖或容器镜像，不用于分发 APK。
 
-## iOS 真机安装
+## 没有 Apple Developer 账号：个人免费安装
+
+只想自己用、不打算上架或分发时，**不需要付费账号**：普通免费 Apple ID 就能给 App 签名，代价是每 7 天要刷新一次。
+
+- 手动触发 `ios-personal.yml`（无需任何 Secret），产出 `biewangna-personal-unsigned.ipa` 与 SHA256，可发布到独立的 `v0.1.0-personal` Release。
+- 用 **Sideloadly / AltStore / SideStore** 在 Windows 上用免费 Apple ID 重签名并安装到自己的 iPhone；步骤见 [IOS_PERSONAL_INSTALL.md](IOS_PERSONAL_INSTALL.md)。
+- 个人版已去掉 App Groups / Share Extension / App Intents，改用 URL Scheme `biewangna://import?text=`（快捷指令「信息」自动化）与 App 内「导入短信 → 粘贴导入」，避免免费账号重签名后共享容器失效。
+- 免费账号硬限制：7 天签名、最多 3 个侧载 App、10 个 App ID / 7 天；刷新不丢数据，卸载才会丢。本地通知不受影响。
+
+## iOS 真机安装（付费开发者账号）
 
 `build.yml` 的 iOS 产物是**无签名** `Runner.app`，不能直接安装。需要在 Apple Developer 后台配置证书、描述文件与 App Group，再用 `ios-ipa.yml` 在 macOS runner 上导出签名 IPA。
 
@@ -68,13 +81,14 @@ lib/
   services/   账号、通知、短信、数据仓库
   ui/         登录、首页、列表、详情、统计、设置
 android/      Android 短信广播与权限
-ios/          App Intents、快捷指令、Share Extension
-ci/           CI 脚手架补齐脚本
+ios/          App Intents、快捷指令、Share Extension、个人版 URL Scheme 导入
+ci/           CI 脚手架补齐与 iOS target 配置脚本
 test/         单元测试
 ```
 
 ## 当前边界
 
 - 微信登录是本地演示授权，未接入微信开放平台或服务端。
-- iOS 编译验证为无签名构建；真机安装需按 [IOS_SIGNING.md](IOS_SIGNING.md) 配置 Apple 开发者签名后导出 IPA。
+- iOS 编译验证为无签名构建；付费签名 IPA 按 [IOS_SIGNING.md](IOS_SIGNING.md) 配置，免费个人自签按 [IOS_PERSONAL_INSTALL.md](IOS_PERSONAL_INSTALL.md)。
+- 个人免费版 IPA 是未签名包，必须由本人免费 Apple ID 重签名后才能安装，且 7 天需刷新一次；仅限本人设备使用。
 - APK 为 Debug 包，用于实机功能验证，不是正式签名发布包。
