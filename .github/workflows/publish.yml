@@ -1,0 +1,84 @@
+name: 别忘拿 · 发布 APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 已成功编译的 Actions Run ID
+        required: true
+        default: '47642307919'
+      version:
+        description: 发布版本号
+        required: true
+        default: 'v0.1.0-debug'
+
+permissions:
+  contents: write
+  packages: write
+  actions: read
+
+jobs:
+  publish:
+    name: 发布到 Releases 与软件包
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 下载已编译的 APK
+        uses: actions/download-artifact@v4
+        with:
+          name: biewangna-apk-debug
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: dist
+
+      - name: 整理安装包与校验文件
+        run: |
+          APK=$(find dist -type f -name '*.apk' | head -n 1)
+          test -n "$APK"
+          mv "$APK" dist/biewangna-debug.apk
+          cd dist
+          sha256sum biewangna-debug.apk > biewangna-debug.apk.sha256
+          ls -lh
+
+      - name: 发布 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: 别忘拿 Debug 软件包 ${{ inputs.version }}
+          body: |
+            Flutter 双端快递短信管理 App 的 Android Debug 安装包。
+
+            - 来源：GitHub Actions Run `${{ inputs.run_id }}`
+            - Android / iOS 云端编译验证均已通过
+            - 微信登录为本地演示授权
+            - iOS 为真机无签名编译验证，未生成 IPA
+            - `biewangna-debug.apk.sha256` 为安装包校验文件
+          draft: false
+          prerelease: true
+          files: |
+            dist/biewangna-debug.apk
+            dist/biewangna-debug.apk.sha256
+
+      - name: 安装 ORAS
+        run: |
+          curl -fSL -o oras.tar.gz \
+            https://github.com/oras-project/oras/releases/download/v1.2.3/oras_1.2.3_linux_amd64.tar.gz
+          tar -xzf oras.tar.gz
+          sudo mv oras /usr/local/bin/oras
+          oras version
+
+      - name: 登录 GitHub 软件包注册表
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | \
+            oras login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: 推送 APK 到 GitHub Packages
+        run: |
+          cd dist
+          oras push \
+            "ghcr.io/${{ github.repository_owner }}/remember-arriver/biewangna-apk:${{ inputs.version }}" \
+            --artifact-type application/vnd.android.package-archive \
+            "biewangna-debug.apk:application/vnd.android.package-archive" \
+            "biewangna-debug.apk.sha256:text/plain"
