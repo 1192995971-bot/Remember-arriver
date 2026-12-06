@@ -1,0 +1,93 @@
+name: 别忘拿 · 编译验证
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android APK 编译
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 补齐工程骨架
+        run: bash ci/scaffold.sh
+
+      - name: 获取依赖
+        run: flutter pub get
+
+      - name: 静态分析
+        continue-on-error: true
+        run: flutter analyze
+
+      - name: 运行单元测试
+        run: flutter test
+
+      - name: 编译 Debug APK
+        run: flutter build apk --debug
+
+      - name: 上传 APK 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: biewangna-apk-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+  ios:
+    name: iOS 无签名编译验证
+    runs-on: macos-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 补齐工程骨架
+        run: bash ci/scaffold.sh
+
+      - name: 注册 App Intents 并提升部署目标
+        run: |
+          sed -i '' "s/platform :ios, '12.0'/platform :ios, '16.0'/" ios/Podfile
+          gem install xcodeproj --no-document
+          ruby - <<'RUBY'
+          require 'xcodeproj'
+          proj = Xcodeproj::Project.open('ios/Runner.xcodeproj')
+          target = proj.targets.find { |t| t.name == 'Runner' }
+          group = proj.main_group.find_subpath('Runner', true)
+          %w[ImportParcelSmsIntent.swift BiewangnaShortcuts.swift].each do |name|
+            next if target.source_build_phase.files.any? { |f| f.file_ref && f.file_ref.path == name }
+            target.add_file_references([group.new_file(name)])
+          end
+          proj.targets.each do |t|
+            t.build_configurations.each do |c|
+              c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+            end
+          end
+          proj.save
+          RUBY
+
+      - name: 获取依赖
+        run: flutter pub get
+
+      - name: 静态分析
+        continue-on-error: true
+        run: flutter analyze
+
+      - name: 运行单元测试
+        run: flutter test
+
+      - name: 编译 iOS（无签名）
+        run: flutter build ios --no-codesign
