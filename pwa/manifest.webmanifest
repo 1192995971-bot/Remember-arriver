@@ -1,0 +1,16 @@
+{
+  "name": "别忘拿 · 快递助手",
+  "short_name": "别忘拿",
+  "description": "把快递短信变成你的私人包裹数据库，数据只存本机。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF9F6",
+  "theme_color": "#1E3A32",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

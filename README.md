@@ -10,11 +10,11 @@
 
 用 Safari 打开 →「分享」→「添加到主屏幕」，桌面出现墨绿快递盒图标，点开全屏使用，和原生 App 几乎一样。首次打开点「微信一键登录」（本地演示授权）即可。首页「导入短信」支持粘贴短信全文自动识别；也可按 `pwa/IPHONE_PWA_GUIDE.md` 配一次快捷指令自动化。资源离线缓存、数据只存本机，支持导出备份 / 恢复。
 
-`../pwa/`：独立可部署的 PWA 源码（index.html / manifest / sw.js / icons），部署在 `gh-pages` 分支，由 GitHub Pages 提供 HTTPS。
+`pwa/`：独立可部署的 PWA 源码（index.html / manifest / sw.js / icons），部署在 `gh-pages` 分支，由 GitHub Pages 提供 HTTPS。
 
 ## 本次交付内容
 
-- `../biewangna-prototype.html`：可直接打开的高保真交互原型（首页、包裹列表、详情时间轴、统计、设置、登录）。
+- `biewangna-prototype.html`：可直接打开的高保真交互原型（首页、包裹列表、详情时间轴、统计、设置、登录）。
 - `lib/`：Flutter 业务源码，包括短信解析、SQLite 数据库、本地账号、页面与主题。
 - `android/`、`ios/`：原生短信读取 / 快捷指令导入 / Share Extension 支持。
 - `test/sms_parser_test.dart`：18 个短信解析单元测试。
