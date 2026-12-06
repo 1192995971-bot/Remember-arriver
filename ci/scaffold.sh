@@ -37,4 +37,34 @@ cp "$SRC/ios/Runner/Info.plist" ios/Runner/
 cp "$SRC/ios/Runner/ImportParcelSmsIntent.swift" ios/Runner/
 cp "$SRC/ios/Runner/BiewangnaShortcuts.swift" ios/Runner/
 
+echo "==> 补齐 iOS Podfile（新版 flutter create 可能不生成）"
+if [ ! -f ios/Podfile ]; then
+cat > ios/Podfile <<'PODFILE'
+platform :ios, '16.0'
+
+cmake_minimum_required(VERSION 3.14)
+
+target 'Runner' do
+  use_frameworks!
+  use_modular_headers!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+  end
+end
+PODFILE
+  echo "已生成 ios/Podfile"
+else
+  # 已存在则确保部署目标为 16.0
+  sed -i '' "s/platform :ios, '12.0'/platform :ios, '16.0'/" ios/Podfile || true
+fi
+
 echo "==> 脚手架补齐完成"
