@@ -19,7 +19,8 @@ class CourierRule {
   });
 }
 
-const List<CourierRule> courierRules = [
+// RegExp() 不是 const 构造函数，因此这里用 final 而非 const。
+final List<CourierRule> courierRules = [
   // ---------- 真实快递公司：正文里被提及时优先采用 ----------
   CourierRule(
     name: '顺丰速运',
@@ -146,7 +147,7 @@ const List<CourierRule> courierRules = [
   ),
 ];
 
-const genericCourierRule = CourierRule(
+final genericCourierRule = CourierRule(
   name: '其他快递',
   code: 'OTHER',
   keywords: [],
@@ -536,13 +537,14 @@ class SmsParser {
     for (final pattern in _locationPatterns) {
       final match = pattern.firstMatch(text);
       if (match == null) continue;
-      var location = match.group(1)?.trim();
-      if (location == null || location.length < 3) continue;
+      // 先用一个 final 非空变量承接，避免在循环体中重新赋值时丢失类型提升。
+      final raw = match.group(1)?.trim();
+      if (raw == null || raw.length < 3) continue;
       if (['领取', '取件', '请凭', '提货', '取货', '及时', '尽快', '前']
-          .any(location.startsWith)) {
+          .any(raw.startsWith)) {
         continue;
       }
-      location = location.replaceAll(RegExp(r'[【】\[\]]'), '').trim();
+      var location = raw.replaceAll(RegExp(r'[【】\[\]]'), '').trim();
       while (RegExp(r'(?:尽快|及时|马上|请|即可|前)$').hasMatch(location)) {
         location = location.replaceFirst(RegExp(r'(?:尽快|及时|马上|请|即可|前)$'), '').trim();
       }
