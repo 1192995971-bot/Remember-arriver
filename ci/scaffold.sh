@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# 在 CI 里把「源码集合」补齐为完整 Flutter 工程。
+# 思路：先用 flutter create 生成干净的脚手架，再把我们写的 lib/ 与原生文件覆盖回去。
+# 这样不用把 gradlew / xcodeproj 等大文件塞进仓库，也不会出现包名对不上的问题。
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SRC="$ROOT/.ci-source"
+cd "$ROOT"
+
+echo "==> 暂存源码与原生配置"
+rm -rf "$SRC"
+mkdir -p "$SRC"
+cp -R lib test pubspec.yaml "$SRC/"
+cp -R android ios "$SRC/"
+
+echo "==> 生成干净脚手架（包名 com.biewangna.app）"
+rm -rf lib test android ios pubspec.yaml .metadata analysis_options.yaml
+flutter create --org com.biewangna --project-name app --platforms android,ios .
+
+echo "==> 覆盖 Dart 源码与依赖"
+cp -R "$SRC/lib" "$SRC/test" "$SRC/pubspec.yaml" .
+
+echo "==> 覆盖 Android 原生文件"
+# 生成的 build.gradle 是新版 Flutter 写法，保留它；只覆盖我们写的 Kotlin、Manifest 与资源。
+cp -R "$SRC/android/app/src/main/kotlin" android/app/src/main/
+cp "$SRC/android/app/src/main/AndroidManifest.xml" android/app/src/main/
+# AGP 8 不再支持 manifest 的 package 属性，namespace 已在 build.gradle 中声明。
+sed -i.bak 's/ package="com\.biewangna\.app"//' android/app/src/main/AndroidManifest.xml
+rm -f android/app/src/main/AndroidManifest.xml.bak
+cp -R "$SRC/android/app/src/main/res/." android/app/src/main/res/
+
+echo "==> 覆盖 iOS 原生文件"
+cp "$SRC/ios/Runner/AppDelegate.swift" ios/Runner/
+cp "$SRC/ios/Runner/Info.plist" ios/Runner/
+# App Intents 文件先复制进去，再由 workflow 用 ruby 注册进 Xcode Target。
+cp "$SRC/ios/Runner/ImportParcelSmsIntent.swift" ios/Runner/
+cp "$SRC/ios/Runner/BiewangnaShortcuts.swift" ios/Runner/
+
+echo "==> 脚手架补齐完成"
