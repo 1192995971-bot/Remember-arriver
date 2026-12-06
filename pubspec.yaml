@@ -1,0 +1,34 @@
+name: biewangna
+description: "别忘拿 - 从手机快递短信自动生成私人包裹数据库"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 本地结构化存储
+  sqflite: ^2.3.3+1
+  path: ^1.9.0
+  path_provider: ^2.1.3
+
+  # 权限与通知
+  permission_handler: ^11.3.1
+  flutter_local_notifications: ^17.2.3
+
+  # 偏好设置
+  shared_preferences: ^2.3.2
+
+  # 日期格式化
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
