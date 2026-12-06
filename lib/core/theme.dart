@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// 设计语言：墨绿 + 米白，喜茶式高级克制。
@@ -107,8 +108,10 @@ abstract final class AppTheme {
         backgroundColor: Colors.white,
         selectedItemColor: AppColors.green,
         unselectedItemColor: Color(0xFFA6AAA8),
-        selectedFontSize: 10,
-        unselectedFontSize: 10,
+        // Flutter 3.32+ 移除了 selectedFontSize/unselectedFontSize，
+        // 统一改用 labelStyle 控制字号。
+        selectedLabelStyle: TextStyle(fontSize: 10),
+        unselectedLabelStyle: TextStyle(fontSize: 10),
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
