@@ -9,7 +9,7 @@
 - `android/`、`ios/`：原生短信读取 / 快捷指令导入 / Share Extension 支持。
 - `test/sms_parser_test.dart`：18 个短信解析单元测试。
 - `.github/workflows/build.yml`：Android / iOS 云端编译验证。
-- `.github/workflows/publish.yml`：把 Debug APK 发布到 GitHub Releases 与 GitHub Packages。
+- `.github/workflows/publish.yml`：把 Debug APK 发布到 GitHub Releases。
 - `ci/scaffold.sh`：CI 中生成干净 Flutter 工程骨架并补齐本项目文件。
 
 ## 核心能力
@@ -43,10 +43,9 @@ flutter run
 
 ## 安装包发布
 
-`publish.yml` 可手动触发，将已编译的 Debug APK：
+`publish.yml` 可手动触发，将已编译的 Debug APK 及 SHA256 校验文件发布到 GitHub Releases，供用户直接下载安装。
 
-1. 作为资产上传到 GitHub Releases，便于直接下载安装；
-2. 以 OCI artifact 形式推送到 GitHub Packages（GHCR），出现在仓库的「软件包」区域。
+GitHub Releases 是本项目唯一的安装包分发渠道。GitHub Packages 面向 npm、Maven、Docker/OCI 等开发依赖或容器镜像，不用于分发 APK。
 
 ## 目录说明
 
