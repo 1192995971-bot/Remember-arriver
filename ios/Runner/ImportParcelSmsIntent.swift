@@ -19,7 +19,7 @@ struct ImportParcelSmsIntent: AppIntent {
     var message: String
 
     static var parameterSummary: some ParameterSummary {
-        Summary("将 \(.$message) 导入别忘拿")
+        Summary("将 \(\.$message) 导入别忘拿")
     }
 
     func perform() async throws -> some IntentResult {
