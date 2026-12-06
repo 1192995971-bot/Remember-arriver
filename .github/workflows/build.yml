@@ -60,7 +60,10 @@ jobs:
 
       - name: 注册 App Intents 并提升部署目标
         run: |
-          sed -i '' "s/platform :ios, '12.0'/platform :ios, '16.0'/" ios/Podfile
+          # scaffold.sh 已兜底生成 Podfile；这里仅做存在性校验，避免 sed 直接失败。
+          if [ -f ios/Podfile ]; then
+            sed -i '' "s/platform :ios, '12.0'/platform :ios, '16.0'/" ios/Podfile || true
+          fi
           gem install xcodeproj --no-document
           ruby - <<'RUBY'
           require 'xcodeproj'
