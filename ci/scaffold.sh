@@ -20,6 +20,9 @@ flutter create --org com.biewangna --project-name app --platforms android,ios .
 
 echo "==> 覆盖 Dart 源码与依赖"
 cp -R "$SRC/lib" "$SRC/test" "$SRC/pubspec.yaml" .
+# flutter create 会生成一个引用不存在包的占位 widget_test.dart，必须删除，
+# 否则 flutter test 会因它编译失败。
+rm -f test/widget_test.dart
 
 echo "==> 覆盖 Android 原生文件"
 # 生成的 build.gradle 是新版 Flutter 写法，保留它；只覆盖我们写的 Kotlin、Manifest 与资源。
