@@ -33,6 +33,24 @@ sed -i.bak 's/ package="com\.biewangna\.app"//' android/app/src/main/AndroidMani
 rm -f android/app/src/main/AndroidManifest.xml.bak
 cp -R "$SRC/android/app/src/main/res/." android/app/src/main/res/
 
+# flutter_local_notifications 依赖 Java 8 脱糖（core library desugaring），
+# flutter create 生成的 build.gradle.kts 默认没开启，这里补上。
+GRADLE="android/app/build.gradle.kts"
+if grep -q 'compileOptions' "$GRADLE"; then
+  sed -i '/compileOptions[[:space:]]*{/a\        isCoreLibraryDesugaringEnabled = true' "$GRADLE"
+else
+  sed -i '/^android[[:space:]]*{/a\    compileOptions {\n        isCoreLibraryDesugaringEnabled = true\n        sourceCompatibility = JavaVersion.VERSION_1_8\n        targetCompatibility = JavaVersion.VERSION_1_8\n    }' "$GRADLE"
+fi
+if ! grep -q 'coreLibraryDesugaring' "$GRADLE"; then
+  cat >> "$GRADLE" <<'DEPS_EOF'
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+}
+DEPS_EOF
+fi
+echo "已为 Android 开启 core library desugaring"
+
 echo "==> 覆盖 iOS 原生文件"
 cp "$SRC/ios/Runner/AppDelegate.swift" ios/Runner/
 cp "$SRC/ios/Runner/Info.plist" ios/Runner/
@@ -44,6 +62,36 @@ echo "==> 补齐 iOS Podfile（新版 flutter create 可能不生成）"
 if [ ! -f ios/Podfile ]; then
 cat > ios/Podfile <<'PODFILE'
 platform :ios, '16.0'
+
+# Flutter 官方标准 Podfile 模板：定位 flutter_root 并加载 podhelper，
+# flutter_install_all_ios_pods 等助手函数都由 podhelper 提供。
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(
+    File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__
+  )
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. Run flutter pub get first."
+  end
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}"
+end
+
+require File.expand_path(
+  File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root
+)
+
+flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks!
