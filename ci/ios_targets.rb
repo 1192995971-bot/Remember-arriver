@@ -83,7 +83,22 @@ unless ext
   end
   build_file = embed.add_file_reference(ext.product_reference)
   build_file.settings = { 'ATTRIBUTES' => %w[CodeSignOnCopy RemoveHeadersOnCopy] }
-  runner.add_dependency(ext)
+  # 不再显式 add_dependency：Embed App Extensions 本身就会建立隐式依赖，
+  # 重复声明反而容易触发 Xcode 的 "Cycle inside Runner"。
+end
+
+# Xcode 15+ 已知问题：Thin Binary 的 Input Files 声明了对 Runner.app/Info.plist
+# 的依赖，而 Embed App Extensions 又依赖 Thin Binary，于是形成构建环。
+# 双保险：清空 input_paths 消除环的根因，并把 Thin Binary 挪到 build phases 末尾。
+thin = runner.shell_script_build_phases.find { |p| p.name == 'Thin Binary' }
+if thin
+  thin.input_paths = [] if thin.respond_to?(:input_paths=)
+  begin
+    runner.build_phases.delete(thin)
+    runner.build_phases << thin
+  rescue StandardError => e
+    warn "Thin Binary 顺序调整跳过：#{e.message}"
+  end
 end
 
 # ---------- 手动签名（仅导出 IPA 时启用） ----------
