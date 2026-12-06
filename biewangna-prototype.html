@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>别忘拿 · 快递助手 | 高保真交互原型</title>
+<style>
+  :root{
+    --bg:#FAF9F6; --surface:#FFFFFF; --ink:#18181B; --ink2:#6B7280;
+    --green:#1E3A32; --green2:#2F5D4F; --green-soft:#EDF2EE; --green-line:#D8E4DC;
+    --line:rgba(24,24,27,.08); --radius:22px; --shadow:0 10px 30px rgba(30,58,50,.07);
+    --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:var(--font);background:#EFEDE7;color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+  .stage{display:flex;align-items:center;gap:44px;flex-wrap:wrap;justify-content:center}
+  .phone{width:390px;height:844px;background:var(--bg);border:10px solid #1C1C1E;border-radius:52px;position:relative;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.22),0 0 0 2px #3A3A3C inset;flex:none}
+  .statusbar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;position:relative;z-index:55;letter-spacing:.2px}
+  .statusbar .right{display:flex;align-items:center;gap:6px}
+  .island{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:104px;height:26px;background:#000;border-radius:16px;z-index:56}
+  .app{height:calc(100% - 48px);overflow-y:auto;overflow-x:hidden;padding-bottom:96px;scrollbar-width:none}
+  .app::-webkit-scrollbar{display:none}
+  .screen{display:none;animation:fade .28s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .pad{padding:0 24px}
+
+  /* header */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:10px 24px 6px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{width:36px;height:36px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:700;letter-spacing:-1px}
+  .brand b{display:block;font-size:17px;letter-spacing:.5px}
+  .brand small{display:block;font-size:11px;color:var(--ink2);margin-top:1px}
+  .icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;position:relative;transition:.2s}
+  .icon-btn:active{transform:scale(.94)}
+  .dot{position:absolute;top:8px;right:9px;width:6px;height:6px;background:#C4553B;border-radius:50%;border:1.5px solid #fff}
+
+  .greet{font-size:13px;color:var(--ink2);padding:14px 24px 12px}
+  .greet b{color:var(--green);font-weight:700}
+
+  /* hero */
+  .hero{margin:0 24px;background:linear-gradient(135deg,#1E3A32 0%,#2C5446 100%);border-radius:26px;padding:24px 22px;color:#fff;position:relative;overflow:hidden;box-shadow:0 16px 34px rgba(30,58,50,.22)}
+  .hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;border:1px solid rgba(255,255,255,.14);right:-60px;top:-70px}
+  .hero:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,255,255,.1);right:12px;top:30px}
+  .hero-label{font-size:12px;opacity:.72;letter-spacing:1px}
+  .hero-num{font-size:50px;font-weight:650;line-height:1.15;margin:4px 0 2px;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  .hero-num span{font-size:15px;font-weight:400;margin-left:6px;opacity:.85;letter-spacing:0}
+  .hero-sub{font-size:12px;opacity:.78;line-height:1.7}
+  .hero-art{position:absolute;right:18px;bottom:14px;opacity:.9}
+
+  /* quick */
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 24px 4px}
+  .q{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 6px 12px;text-align:center;cursor:pointer;transition:.2s}
+  .q:active{transform:translateY(2px);background:var(--green-soft)}
+  .q .qi{width:34px;height:34px;border-radius:12px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 8px}
+  .q span{font-size:12px;color:var(--ink2)}
+
+  .section{padding:22px 24px 0}
+  .section-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .section-h h3{font-size:15px;font-weight:650;letter-spacing:.3px}
+  .section-h em{font-style:normal;font-size:12px;color:var(--ink2);cursor:pointer}
+  .empty{font-size:12px;color:var(--ink2);padding:20px 0;text-align:center}
+
+  /* parcel card */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:11px;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s}
+  .card:active{transform:scale(.985)}
+  .card-top{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+  .badge{font-size:11px;font-weight:650;padding:4px 9px;border-radius:9px;background:var(--green-soft);color:var(--green)}
+  .badge.alt{background:#F5F0E6;color:#7A6433}
+  .num{font-size:11px;color:#9CA3AF;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .card-title{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.45}
+  .card-desc{font-size:12px;color:var(--ink2);line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .progress{height:4px;background:#F0F0ED;border-radius:4px;margin-top:14px;overflow:hidden}
+  .progress i{display:block;height:100%;border-radius:4px;background:var(--green2)}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px;color:#9CA3AF}
+  .status-pill{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px}
+  .s-transit{background:#EDF1FB;color:#4562A8}
+  .s-deliver{background:#FDF0E8;color:#B6632F}
+  .s-pickup{background:#F5F0E6;color:#7A6433}
+  .s-signed{background:#EDF2EE;color:#2F5D4F}
+  .s-exception{background:#FBEAEA;color:#B44848}
+
+  /* detail overlay */
+  .detail{position:absolute;inset:48px 0 0;background:var(--bg);z-index:40;transform:translateX(100%);transition:transform .34s cubic-bezier(.22,1,.36,1);overflow-y:auto;scrollbar-width:none;padding-bottom:40px}
+  .detail::-webkit-scrollbar{display:none}
+  .detail.open{transform:none}
+  .detail-nav{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;position:sticky;top:0;background:rgba(250,249,246,.92);backdrop-filter:blur(14px);z-index:2}
+  .detail-nav b{font-size:15px}
+  .detail-nav .icon-btn{width:34px;height:34px}
+  .d-status{padding:14px 24px 22px}
+  .big-status{font-size:31px;font-weight:680;letter-spacing:-.6px;margin-bottom:7px}
+  .d-desc{font-size:13px;color:var(--ink2);line-height:1.7}
+  .d-time{font-size:12px;color:#9CA3AF;margin-top:8px}
+  .track-card{margin:0 24px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:17px;display:flex;align-items:center;gap:13px}
+  .track-icon{width:42px;height:42px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+  .track-info{flex:1;min-width:0}
+  .track-info b{font-size:14px;display:block}
+  .track-info span{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;word-break:break-all;display:block;margin-top:3px}
+  .copy-btn{border:none;background:var(--green-soft);color:var(--green);border-radius:11px;padding:8px 10px;font-size:11px;font-weight:600;cursor:pointer;flex:none}
+
+  .timeline{margin:26px 24px 0}
+  .timeline h4{font-size:14px;margin-bottom:18px}
+  .tl-item{position:relative;padding-left:30px;padding-bottom:26px}
+  .tl-item:before{content:"";position:absolute;left:6px;top:16px;bottom:0;width:1px;background:var(--green-line)}
+  .tl-item:last-child:before{display:none}
+  .tl-dot{position:absolute;left:0;top:3px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:2px solid #D5DBD7}
+  .tl-item.done .tl-dot{background:var(--green2);border-color:var(--green2);box-shadow:0 0 0 4px var(--green-soft)}
+  .tl-item.current .tl-dot{background:#fff;border:3px solid var(--green2);box-shadow:0 0 0 5px var(--green-soft)}
+  .tl-title{font-size:13px;font-weight:600;margin-bottom:5px}
+  .tl-item.future .tl-title{color:#9CA3AF;font-weight:500}
+  .tl-desc{font-size:12px;color:var(--ink2);line-height:1.6}
+  .tl-time{font-size:11px;color:#9CA3AF;margin-top:6px;font-variant-numeric:tabular-nums}
+  .archive{margin:4px 24px 0;width:calc(100% - 48px);border:none;background:var(--green);color:#fff;border-radius:16px;padding:15px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+  .archive:active{transform:scale(.98)}
+  .archive.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+
+  /* search screen */
+  .page-title{font-size:26px;font-weight:700;letter-spacing:-.5px;padding:10px 24px 4px}
+  .searchwrap{padding:14px 24px 10px}
+  .searchbox{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:11px 14px;color:#9CA3AF}
+  .searchbox input{border:none;outline:none;background:transparent;flex:1;font-size:13px;color:var(--ink);font-family:var(--font)}
+  .chips{display:flex;gap:8px;padding:4px 24px 16px;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{font-size:12px;padding:7px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:.2s}
+  .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+
+  /* stats */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:16px 24px 0}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:17px}
+  .stat b{font-size:27px;font-weight:680;display:block;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--ink2)}
+  .stat.hl{background:var(--green);color:#fff;border-color:var(--green)}
+  .stat.hl span{opacity:.75}
+  .chart{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:19px;margin:12px 24px 0}
+  .chart h4{font-size:13px;margin-bottom:20px}
+  .bars{display:flex;align-items:flex-end;justify-content:space-between;height:92px;gap:8px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .bar{width:100%;max-width:22px;background:var(--green-soft);border-radius:8px 8px 4px 4px;transition:height .5s}
+  .bar.on{background:var(--green2)}
+  .bar-col small{font-size:10px;color:#9CA3AF}
+  .dist{margin:20px 24px 0;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:19px}
+  .dist h4{font-size:13px;margin-bottom:16px}
+  .dist-row{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .dist-name{font-size:12px;width:48px;flex:none}
+  .dist-bar{flex:1;height:6px;background:#F1F1EE;border-radius:6px;overflow:hidden}
+  .dist-bar i{display:block;height:100%;background:var(--green2);border-radius:6px}
+  .dist-num{font-size:11px;color:var(--ink2);width:20px;text-align:right}
+
+  /* settings */
+  .profile{margin:14px 24px 0;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;align-items:center;gap:13px}
+  .avatar{width:48px;height:48px;border-radius:17px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:19px;font-weight:700}
+  .profile b{font-size:15px;display:block}
+  .profile span{font-size:11px;color:var(--ink2)}
+  .group{margin:20px 24px 0;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .group-t{font-size:11px;color:#9CA3AF;padding:14px 17px 8px;letter-spacing:.6px}
+  .row{display:flex;align-items:center;gap:12px;padding:14px 17px;border-top:1px solid var(--line);font-size:13px}
+  .row:first-of-type{border-top:none}
+  .row .ri{color:var(--green);display:flex}
+  .row .rl{flex:1}
+  .row small{display:block;color:var(--ink2);font-size:11px;margin-top:3px;line-height:1.5}
+  .toggle{width:42px;height:25px;border-radius:20px;background:#E3E5E2;position:relative;cursor:pointer;transition:.2s;flex:none}
+  .toggle:after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .toggle.on{background:var(--green2)}
+  .toggle.on:after{left:20px}
+  .arrow{color:#B8BDBA;display:flex}
+  .note{margin:18px 24px 0;font-size:11px;color:#9CA3AF;line-height:1.8;padding:14px;background:#F3F2EE;border-radius:14px}
+
+  /* tab bar */
+  .tabbar{position:absolute;bottom:12px;left:18px;right:18px;height:64px;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);border-radius:22px;box-shadow:0 12px 34px rgba(30,58,50,.14);display:flex;align-items:center;justify-content:space-around;z-index:35}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:4px;color:#A6AAA8;font-size:10px;cursor:pointer;transition:.2s;width:58px}
+  .tab.on{color:var(--green)}
+  .tab.on svg{stroke-width:2.2}
+  .home-ind{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:122px;height:5px;border-radius:5px;background:#1C1C1E;opacity:.85;z-index:36}
+
+  /* toast */
+  .toast{position:absolute;bottom:92px;left:50%;transform:translate(-50%,14px);background:rgba(24,24,27,.92);color:#fff;font-size:12px;padding:11px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* login */
+  .login{position:absolute;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;padding:66px 28px 28px;overflow-y:auto;scrollbar-width:none}
+  .login::-webkit-scrollbar{display:none}
+  .login.show{display:flex}
+  .login-deco{position:absolute;width:250px;height:250px;border-radius:50%;background:var(--green-soft);top:-110px;left:-120px;z-index:-1}
+  .login-deco:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:rgba(30,58,50,.05);top:150px;left:270px}
+  .login-logo{width:62px;height:62px;border-radius:21px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:700;box-shadow:0 12px 26px rgba(30,58,50,.24)}
+  .login-h{font-size:30px;font-weight:700;letter-spacing:-.8px;margin-top:24px}
+  .login-sub{font-size:13px;color:var(--ink2);margin-top:8px}
+  .login-form{margin-top:34px}
+  .login-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
+  .wc-head{display:flex;align-items:center;gap:11px}
+  .wc-title{font-size:14px;font-weight:600}
+  .wc-sub{font-size:11px;color:var(--ink2);margin-top:3px}
+  .login-card hr{border:none;border-top:1px solid var(--line);margin:16px 0 14px}
+  .benefit{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--ink2);margin-top:9px}
+  .benefit svg{flex:none;color:var(--green2)}
+  .agree{display:flex;align-items:flex-start;gap:7px;margin:22px 0 18px;font-size:11px;color:var(--ink2);line-height:1.6;cursor:pointer}
+  .agree input{accent-color:var(--green);margin-top:1px}
+  .wx-primary{width:100%;height:56px;border:none;border-radius:16px;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font);transition:.2s}
+  .wx-primary:active{transform:scale(.985)}
+  .wx-ico{width:28px;height:28px;border-radius:9px;background:#07C160;color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+  .wx-primary .wx-ico{background:rgba(255,255,255,.18)}
+  .login-foot{margin-top:auto;padding-top:28px;text-align:center;font-size:10px;color:#9CA3AF}
+  .profile-edit{font-size:12px;color:var(--green2);cursor:pointer;padding:6px 0 6px 8px}
+
+  /* side panel */
+  .side{width:290px;color:#3F4A45}
+  .side h1{font-size:30px;letter-spacing:-1px;color:var(--green);margin-bottom:6px}
+  .side .lead{font-size:13px;line-height:1.75;color:#6B756F;margin-bottom:22px}
+  .side h2{font-size:12px;letter-spacing:1px;color:#8B948E;margin:22px 0 10px;text-transform:uppercase}
+  .demo-btn{display:block;width:100%;text-align:left;border:1px solid #DDDCD6;background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:9px;cursor:pointer;font-size:13px;color:#2C3731;font-family:var(--font);transition:.2s}
+  .demo-btn:hover{border-color:var(--green2);transform:translateX(3px)}
+  .demo-btn small{display:block;color:#98A09A;font-size:11px;margin-top:4px}
+  .tagline{font-size:11px;color:#9AA29C;line-height:1.8;margin-top:20px;border-top:1px solid #DDDCD6;padding-top:16px}
+  @media(max-width:900px){body{padding:0;background:var(--bg)}.stage{gap:0}.phone{border:none;border-radius:0;box-shadow:none;width:100vw;height:100vh}.side{display:none}.island,.statusbar{display:none}.app{height:100%;padding-bottom:90px}.detail{inset:0 0 0}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="island"></div>
+    <div class="statusbar"><span>9:41</span><span class="right">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 4a9 9 0 0 1 13 0M3.5 6.7a5.5 5.5 0 0 1 8 0M6 9.3a2 2 0 0 1 3 0"/></svg>
+      <svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="17" height="10" rx="3"/><rect x="3" y="3" width="12" height="6" rx="1.5" fill="currentColor"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+    </span></div>
+
+    <!-- 登录页（本地演示） -->
+    <div class="login show" id="login">
+      <div class="login-deco"></div>
+      <div class="login-logo">别</div>
+      <div class="login-h">欢迎回来</div>
+      <div class="login-sub">用微信登录，包裹记录只属于你自己。</div>
+      <div class="login-form">
+        <div class="login-card">
+          <div class="wc-head"><span class="wx-ico">微</span><div><div class="wc-title">微信授权登录</div><div class="wc-sub">唯一登录方式 · 本地演示授权</div></div></div>
+          <hr>
+          <div class="benefit"><span id="bLock"></span>数据仅存本机，不上传服务器</div>
+          <div class="benefit"><span id="bSms"></span>快递短信自动识别并整理</div>
+          <div class="benefit"><span id="bArchive"></span>签收只归档 App 记录，不删短信</div>
+        </div>
+        <label class="agree"><input type="checkbox" id="agree" checked><span>我已阅读并同意《用户协议》与《隐私政策》</span></label>
+        <button class="wx-primary" onclick="doLogin()"><span class="wx-ico">微</span>微信一键登录</button>
+      </div>
+      <div class="login-foot">数据仅存本机 · 不上传服务器 · 不删除短信</div>
+    </div>
+
+    <div class="app" id="app">
+      <!-- 首页 -->
+      <div class="screen active" id="s-home">
+        <div class="top">
+          <div class="brand"><div class="logo">别</div><div><b>别忘拿</b><small>快递都在这里</small></div></div>
+          <button class="icon-btn" onclick="toast('暂无新通知')"><span id="bellIcon"></span><i class="dot"></i></button>
+        </div>
+        <div class="greet" id="greet"></div>
+        <div class="hero">
+          <div class="hero-label">IN TRANSIT · 在途包裹</div>
+          <div class="hero-num" id="heroNum">0<span>件</span></div>
+          <div class="hero-sub" id="heroSub"></div>
+          <svg class="hero-art" width="76" height="76" viewBox="0 0 76 76" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"><path d="m38 18 20 10-20 10-20-10 20-10Z"/><path d="M18 28v20l20 10 20-10V28"/><path d="M38 38v20"/><path d="M28 23l20 10"/></svg>
+        </div>
+        <div class="quick">
+          <div class="q" onclick="go('list')"><div class="qi" id="qi1"></div><span>查快递</span></div>
+          <div class="q" onclick="simulateSms()"><div class="qi" id="qi2"></div><span>导入短信</span></div>
+          <div class="q" onclick="go('stats')"><div class="qi" id="qi3"></div><span>本月统计</span></div>
+        </div>
+        <div class="section">
+          <div class="section-h"><h3>正在路上</h3><em onclick="go('list')">查看全部 ›</em></div>
+          <div id="homeActive"></div>
+        </div>
+        <div class="section">
+          <div class="section-h"><h3>最近签收</h3><em onclick="filterDone()">归档记录 ›</em></div>
+          <div id="homeDone"></div>
+        </div>
+      </div>
+
+      <!-- 包裹列表 -->
+      <div class="screen" id="s-list">
+        <div class="page-title">我的包裹</div>
+        <div class="searchwrap"><div class="searchbox"><span id="searchIcon"></span><input id="searchInput" placeholder="搜索单号、快递公司" oninput="renderList()"></div></div>
+        <div class="chips" id="chips"></div>
+        <div class="pad" id="listItems"></div>
+      </div>
+
+      <!-- 统计 -->
+      <div class="screen" id="s-stats">
+        <div class="page-title">收件报告</div>
+        <div class="greet" style="padding-top:0">2026 年 12 月 · 数据来自你的短信记录</div>
+        <div class="stats-grid">
+          <div class="stat hl"><b>12</b><span>本月收件</span></div>
+          <div class="stat"><b id="statActive">0</b><span>仍在途中</span></div>
+          <div class="stat"><b>2.4<span style="font-size:13px;font-weight:500"> 天</span></b><span>平均在途时长</span></div>
+          <div class="stat"><b>98<span style="font-size:13px;font-weight:500">%</span></b><span>按时派送率</span></div>
+        </div>
+        <div class="chart"><h4>近 7 日收件趋势</h4><div class="bars" id="bars"></div></div>
+        <div class="dist"><h4>快递公司分布</h4><div id="dist"></div></div>
+      </div>
+
+      <!-- 我的 -->
+      <div class="screen" id="s-settings">
+        <div class="page-title">我的</div>
+        <div class="profile"><div class="avatar" id="pAvatar">别</div><div><b id="pName">别忘拿用户</b><span id="pAccount">快递自动整理中 · 已守护 86 天</span></div><div class="profile-edit" onclick="editNameDemo()">编辑</div></div>
+        <div class="group">
+          <div class="group-t">偏好设置</div>
+          <div class="row"><span class="ri" id="riBell"></span><span class="rl">派送 / 签收提醒<small>状态更新时发送本地通知</small></span><div class="toggle on" onclick="toggle(this)"></div></div>
+          <div class="row"><span class="ri" id="riAuto"></span><span class="rl">自动识别快递短信<small>Android 自动监听，iOS 通过分享导入</small></span><div class="toggle on" onclick="toggle(this)"></div></div>
+          <div class="row"><span class="ri" id="riArchive"></span><span class="rl">签收后自动归档<small>仅清理 App 内记录，不删除手机短信</small></span><div class="toggle on" onclick="toggle(this)"></div></div>
+        </div>
+        <div class="group">
+          <div class="group-t">短信接入</div>
+          <div class="row"><span class="ri" id="riPhone"></span><span class="rl">Android 短信权限<small>已授权 · 自动监听中</small></span><span class="arrow" id="ar1"></span></div>
+          <div class="row"><span class="ri" id="riShare"></span><span class="rl">iOS 自动导入<small>快捷指令「信息」自动化 · 设置一次即可</small></span><span class="arrow" id="ar2"></span></div>
+        </div>
+        <div class="group">
+          <div class="group-t">账号</div>
+          <div class="row" onclick="doLogout()"><span class="ri" id="riLogout"></span><span class="rl">退出登录<small>数据保留在本机，重新登录即可继续查看</small></span><span class="arrow" id="ar3"></span></div>
+        </div>
+        <div class="note">隐私说明：所有快递数据仅保存在你的手机本地 SQLite 中，并按账号隔离，不上传服务器。当前仅支持微信授权登录，且为本地演示授权，不调用微信 SDK。「别忘拿」不会读取通讯录、定位或短信以外的任何内容，也不会删除你手机里的短信。</div>
+      </div>
+
+      <!-- 详情浮层 -->
+      <div class="detail" id="detail">
+        <div class="detail-nav">
+          <button class="icon-btn" onclick="closeDetail()"><span id="backIcon"></span></button>
+          <b>物流详情</b>
+          <button class="icon-btn" onclick="toast('已复制单号')"><span id="shareIcon"></span></button>
+        </div>
+        <div class="d-status">
+          <div class="big-status" id="dStatus"></div>
+          <div class="d-desc" id="dDesc"></div>
+          <div class="d-time" id="dTime"></div>
+        </div>
+        <div class="track-card">
+          <div class="track-icon" id="dIcon"></div>
+          <div class="track-info"><b id="dCompany"></b><span id="dNumber"></span></div>
+          <button class="copy-btn" onclick="copyNum()">复制</button>
+        </div>
+        <div class="timeline"><h4>物流轨迹</h4><div id="dTimeline"></div></div>
+        <button class="archive" id="dArchive" onclick="archiveCurrent()">标记签收并归档</button>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab on" data-tab="home" onclick="go('home')"><span id="t1"></span><span>首页</span></div>
+      <div class="tab" data-tab="list" onclick="go('list')"><span id="t2"></span><span>包裹</span></div>
+      <div class="tab" data-tab="stats" onclick="go('stats')"><span id="t3"></span><span>统计</span></div>
+      <div class="tab" data-tab="settings" onclick="go('settings')"><span id="t4"></span><span>我的</span></div>
+    </div>
+    <div class="home-ind"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="side">
+    <h1>别忘拿</h1>
+    <div class="lead">通过收集手机快递短信建立你的私人包裹数据库。Android 自动监听，iOS 快捷指令自动化 + 分享导入；支持无单号的取件码短信，签收后本地归档。</div>
+    <h2>账号与登录</h2>
+    <button class="demo-btn" onclick="showLoginDemo()">演示微信授权登录<small>唯一登录方式 · 本地演示授权</small></button>
+    <button class="demo-btn" onclick="switchAccountDemo()">切换微信账号看数据隔离<small>两个微信账号，包裹数据互不相通</small></button>
+    <h2>交互演示</h2>
+    <button class="demo-btn" onclick="simulatePickupSms()">模拟无单号取件短信<small>真实例子：取件码 1-4-30047 + 取件地点</small></button>
+    <button class="demo-btn" onclick="simulateCabinetSms()">模拟丰巢柜短信<small>书名号取件码『57276710』+ 快递柜地址</small></button>
+    <button class="demo-btn" onclick="simulateMultiSms()">模拟一条短信多件<small>取货码 20756、67985 → 拆成两个包裹</small></button>
+    <button class="demo-btn" onclick="simulateSms()">模拟带运单号短信<small>识别单号 / 公司 / 状态并入库</small></button>
+    <button class="demo-btn" onclick="advanceStatus()">推进首个包裹状态<small>演示派送 → 签收与本地通知</small></button>
+    <button class="demo-btn" onclick="resetData()">恢复演示数据<small>重新载入初始 5 个包裹</small></button>
+    <h2>设计语言</h2>
+    <div class="lead" style="margin:0;font-size:12px">墨绿 #1E3A32 · 米白 #FAF9F6 · 22px 大圆角 · 充足留白 · 细腻弹簧动效</div>
+    <div class="tagline">高保真交互原型 · Flutter 工程源码见同目录 flutter_app/</div>
+  </div>
+</div>
+
+<script>
+const I = {
+  bell:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+  home:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>',
+  box:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  chart:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>',
+  user:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>',
+  search:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
+  scan:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3M4 12h16"/></svg>',
+  msg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  back:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  share:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>',
+  right:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>',
+  truck:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  phone:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+  shield:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  logout:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="m10 8-4 4 4 4"/><path d="M6 12h10"/></svg>'
+};
+const seeds = [
+  {id:'p1',company:'顺丰速运',code:'SF',number:'SF1378294056123',status:'派送中',desc:'快递员 李明 正在派送，请保持电话畅通',time:'今天 09:42',progress:82,
+   events:[['已签收','您的快件已由本人签收','预计今天 18:00','future'],['派送中','快递员 李明 正在为您派送','今天 09:42','current'],['运输中','快件已到达【杭州城西集散点】','今天 05:18','done'],['已揽收','顺丰速运 已揽收快件','昨天 21:06','done']]},
+  {id:'p2',company:'中通快递',code:'ZT',number:'1-4-30047',pickup:'1-4-30047',location:'小董新南四街五羊本田路口弯进来',status:'待取件',desc:'包裹已到小董新南四街五羊本田路口弯进来，请凭1-4-30047领取。',time:'今天 07:15',progress:90,
+   events:[['已签收','取件后自动归档','待取件','future'],['待取件','请凭 1-4-30047 到小董新南四街五羊本田路口弯进来领取','今天 07:15','current'],['运输中','快件已到达网点','今天 05:40','done'],['已揽收','中通快递 已收取快件','12-03 16:30','done']]},
+  {id:'p3',company:'京东物流',code:'JD',number:'JDVA2938475612',status:'派送中',desc:'您的订单正在配送，预计 14:00 前送达',time:'今天 08:03',progress:90,
+   events:[['已签收','等待签收','预计今天 14:00','future'],['派送中','配送员 王师傅 正在配送','今天 08:03','current'],['运输中','快件到达【杭州前进配送站】','今天 06:22','done'],['已揽收','京东物流 已完成揽收','昨天 19:40','done']]},
+  {id:'p4',company:'圆通速递',code:'YT',number:'YT9384756201934',status:'运输中',desc:'快件已从【广州白云集散点】发出',time:'昨天 22:41',progress:30,
+   events:[['已签收','等待派送','预计 12-07','future'],['派送中','待派送','待更新','future'],['运输中','快件已从【广州白云集散点】发出','昨天 22:41','current'],['已揽收','圆通速递 已揽收','12-03 14:12','done']]},
+  {id:'p5',company:'韵达快递',code:'YD',number:'YD4829103756204',status:'已签收',desc:'您的快件已签收，签收人：本人',time:'12-03 15:26',progress:100,
+   events:[['已签收','您的快件已签收，签收人：本人','12-03 15:26','done'],['派送中','快递员 周师傅 正在派送','12-03 11:02','done'],['运输中','快件到达【杭州滨江网点】','12-03 07:30','done'],['已揽收','韵达快递 已揽收','12-02 18:55','done']]}
+];
+let parcels = JSON.parse(JSON.stringify(seeds));
+let current = null, filter = '全部';
+
+// 本地账号与按账号隔离的包裹数据（不同账号看到不同包裹）
+const accountData = {
+  wx_local_demo: JSON.parse(JSON.stringify(seeds)),
+  wx_other_demo: [{id:'wx-seed',company:'京东物流',code:'JD',number:'JDVA9988776655',status:'已签收',desc:'您的快件已签收，签收人：本人',time:'12-05 16:40',progress:100,
+    events:[['已签收','您的快件已签收，签收人：本人','12-05 16:40','done'],['派送中','配送员正在配送','12-05 09:12','done'],['已揽收','京东物流 已完成揽收','12-04 20:30','done']]}]
+};
+let account = null;
+
+const $ = id => document.getElementById(id);
+function iconHTML(){ $('bellIcon').innerHTML=I.bell; $('qi1').innerHTML=I.search; $('qi2').innerHTML=I.msg; $('qi3').innerHTML=I.chart;
+  $('searchIcon').innerHTML=I.search; $('backIcon').innerHTML=I.back; $('shareIcon').innerHTML=I.share;
+  $('t1').innerHTML=I.home; $('t2').innerHTML=I.box; $('t3').innerHTML=I.chart; $('t4').innerHTML=I.user;
+  $('riBell').innerHTML=I.bell; $('riAuto').innerHTML=I.msg; $('riArchive').innerHTML=I.shield;
+  $('riPhone').innerHTML=I.phone; $('riShare').innerHTML=I.share; $('ar1').innerHTML=I.right; $('ar2').innerHTML=I.right;
+  $('riLogout').innerHTML=I.logout; $('ar3').innerHTML=I.right;
+  $('bLock').innerHTML=I.lock; $('bSms').innerHTML=I.msg; $('bArchive').innerHTML=I.shield; }
+function statusClass(s){return {'派送中':'s-deliver','待取件':'s-pickup','运输中':'s-transit','已签收':'s-signed','异常':'s-exception'}[s]||'s-transit'}
+function cardHTML(p){return `<div class="card" onclick="openDetail('${p.id}')">
+  <div class="card-top"><span class="badge ${p.code==='SF'?'':'alt'}">${p.company}</span>${p.pickup?`<span class="badge" style="background:#F5F0E6;color:#7A6433">取件码 ${p.pickup}</span>`:''}<span class="num">${p.pickup?'':p.number}</span></div>
+  <div class="card-title">${p.location||p.desc}</div>
+  ${p.location?`<div class="card-desc">${p.desc}</div>`:''}
+  <div class="card-foot"><span class="status-pill ${statusClass(p.status)}">${p.status}</span><span>${p.time}</span></div>
+  <div class="progress"><i style="width:${p.progress}%"></i></div></div>`}
+function renderHome(){
+  const active = parcels.filter(p=>p.status!=='已签收'), done = parcels.filter(p=>p.status==='已签收');
+  $('greet').innerHTML = `下午好，今天有 <b>${active.length}</b> 个包裹在路上`;
+  $('heroNum').innerHTML = `${active.length}<span>件</span>`;
+  $('heroSub').innerHTML = active.length ? `最近更新：${active[0].company} · ${active[0].time}<br>点开卡片查看完整物流轨迹` : '暂无在途包裹，享受清静吧';
+  $('homeActive').innerHTML = active.length ? active.map(cardHTML).join('') : '<div class="empty">暂无在途包裹</div>';
+  $('homeDone').innerHTML = done.length ? done.slice(0,2).map(cardHTML).join('') : '<div class="empty">暂无签收记录</div>';
+}
+function renderList(){
+  const q = ($('searchInput').value||'').trim().toLowerCase();
+  const chips = ['全部','待取件','运输中','派送中','已签收'];
+  $('chips').innerHTML = chips.map(c=>`<div class="chip ${c===filter?'on':''}" onclick="setFilter('${c}')">${c}</div>`).join('');
+  let list = parcels.filter(p=>(filter==='全部'||p.status===filter) && (!q||p.number.toLowerCase().includes(q)||(p.pickup||'').toLowerCase().includes(q)||p.company.includes(q)||(p.location||'').includes(q)));
+  $('listItems').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">没有匹配的包裹</div>';
+}
+function setFilter(c){filter=c;renderList()}
+function filterDone(){filter='已签收';go('list')}
+function renderStats(){
+  $('statActive').textContent = parcels.filter(p=>p.status!=='已签收').length;
+  const data=[2,4,1,5,3,2,4];
+  $('bars').innerHTML=data.map((v,i)=>`<div class="bar-col"><div class="bar ${i===5?'on':''}" style="height:${v*14}px"></div><small>${i===6?'今':'周'+'一二三四五六日'[i]}</small></div>`).join('');
+  const counts={};parcels.forEach(p=>counts[p.company]=(counts[p.company]||0)+1);
+  const max=Math.max(...Object.values(counts),1);
+  $('dist').innerHTML=Object.entries(counts).map(([k,v])=>`<div class="dist-row"><span class="dist-name">${k.slice(0,2)}</span><div class="dist-bar"><i style="width:${v/max*100}%"></i></div><span class="dist-num">${v}</span></div>`).join('');
+}
+function go(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('s-'+tab).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
+  $('app').scrollTop=0;
+  if(tab==='home')renderHome(); if(tab==='list')renderList(); if(tab==='stats')renderStats();
+}
+function openDetail(id){
+  current=parcels.find(p=>p.id===id);if(!current)return;
+  $('dStatus').textContent=current.status;
+  $('dDesc').textContent=current.desc;
+  $('dTime').textContent='更新于 '+current.time;
+  $('dCompany').textContent=current.company;
+  $('dNumber').textContent=current.pickup?'取件码 '+current.pickup+'\n地点：'+current.location:current.number;
+  $('dIcon').innerHTML=I.box;
+  $('dTimeline').innerHTML=current.events.map(([t,d,tm,st])=>`<div class="tl-item ${st}"><div class="tl-dot"></div><div class="tl-title">${t}</div><div class="tl-desc">${d}</div><div class="tl-time">${tm}</div></div>`).join('');
+  const signed = current.status==='已签收';
+  $('dArchive').textContent = signed ? '已从 App 库中归档 · 手机短信保持不变' : (current.pickup?'标记已取件并归档':'标记签收并归档');
+  $('dArchive').className = 'archive'+(signed?' ghost':'');
+  $('detail').classList.add('open');
+}
+function closeDetail(){$('detail').classList.remove('open')}
+function archiveCurrent(){
+  if(!current)return;
+  if(current.status==='已签收'){toast('该包裹已归档，短信未受影响');return}
+  current.status='已签收';current.progress=100;current.time='刚刚';
+  current.desc='您的快件已签收，签收人：本人';
+  current.events.unshift(['已签收','您的快件已签收，签收人：本人','刚刚','done']);
+  renderHome();renderList();openDetail(current.id);toast('已签收归档 · 手机短信保持不变');
+}
+function copyNum(){toast('已复制单号 '+current.number)}
+function simulatePickupSms(){
+  ensureAccount();
+  const code=Math.floor(1+Math.random()*9)+'-'+Math.floor(1+Math.random()*9)+'-'+Math.floor(10000+Math.random()*89999);
+  const body='【中通快递】包裹已到小董新南四街五羊本田路口弯进来，请凭'+code+'领取。';
+  const p={id:'p'+Date.now(),company:'中通快递',code:'ZT',number:code,pickup:code,location:'小董新南四街五羊本田路口弯进来',status:'待取件',desc:body,time:'刚刚',progress:90,
+    events:[['已签收','取件后自动归档','待取件','future'],['待取件','请凭 '+code+' 到小董新南四街五羊本田路口弯进来领取','刚刚','current'],['运输中','快件已到达网点','今天 05:40','done'],['已揽收','中通快递 已收取快件','昨天','done']]};
+  parcels.unshift(p);renderHome();renderList();toast('识别到无单号取件短信 · 已自动入库');setTimeout(()=>openDetail(p.id),450);
+}
+function simulateCabinetSms(){
+  ensureAccount();
+  const code='57276710';
+  const body='【丰巢】请凭取件码『'+code+'』至昆嵛新城60号楼东丰巢快递柜取邮政包裹/平邮的包裹。';
+  const loc='昆嵛新城60号楼东丰巢快递柜';
+  const p={id:'p'+Date.now(),company:'EMS',code:'EMS',number:code,pickup:code,location:loc,status:'待取件',desc:body,time:'刚刚',progress:90,
+    events:[['已签收','取件后自动归档','待取件','future'],['待取件','请凭 '+code+' 到'+loc+'领取','刚刚','current'],['运输中','快件已到达快递柜','今天 11:20','done'],['已揽收','中国邮政 已收取快件','昨天','done']]};
+  parcels.unshift(p);renderHome();renderList();toast('识别到丰巢柜短信 · 已自动入库');setTimeout(()=>openDetail(p.id),450);
+}
+function simulateMultiSms(){
+  ensureAccount();
+  const codes=['20756','67985'];
+  const body='【极兔速递】您有2个包裹在极兔快递，取货码'+codes.join('、');
+  codes.forEach((code,i)=>{
+    const p={id:'p'+Date.now()+i,company:'极兔速递',code:'JT',number:code,pickup:code,location:'小鸟电动车斜对面韩红军手机店',status:'待取件',desc:body,time:'刚刚',progress:90,
+      events:[['已签收','取件后自动归档','待取件','future'],['待取件','请凭 '+code+' 到网点领取','刚刚','current'],['运输中','快件已到达网点','今天 10:02','done'],['已揽收','极兔速递 已收取快件','昨天','done']]};
+    parcels.unshift(p);
+  });
+  renderHome();renderList();toast('一条短信 2 个取件码 · 已拆成 2 个包裹');
+}
+function simulateSms(){
+  ensureAccount();
+  const n='SF'+Math.floor(100000000000+Math.random()*899999999999);
+  const p={id:'p'+Date.now(),company:'顺丰速运',code:'SF',number:n,status:'运输中',desc:'【顺丰速运】您的快件 '+n+' 已揽收，正在送往杭州',time:'刚刚',progress:15,
+    events:[['已签收','等待派送','待更新','future'],['派送中','待派送','待更新','future'],['运输中','快件已揽收，正在运输','刚刚','current'],['已揽收','顺丰速运 已收取快件','刚刚','done']]};
+  parcels.unshift(p);renderHome();renderList();toast('识别到顺丰短信 · 已自动入库');setTimeout(()=>openDetail(p.id),450);
+}
+function advanceStatus(){
+  ensureAccount();
+  const p=parcels.find(x=>x.status!=='已签收');if(!p){toast('没有在途包裹');return}
+  p.status='已签收';p.progress=100;p.time='刚刚';p.desc='您的快件已签收，签收人：本人';
+  p.events.unshift(['已签收','您的快件已签收，签收人：本人','刚刚','done']);
+  renderHome();renderList();renderStats();toast('签收提醒 · 已从 App 库归档');
+}
+function resetData(){ensureAccount();parcels=JSON.parse(JSON.stringify(seeds));accountData[account.key]=parcels;renderHome();renderList();renderStats();closeDetail();toast('演示数据已恢复')}
+/* 本地演示账号 */
+function ensureAccount(){ if(!account) finishLogin('wx_local_demo','微信用户','微信账号 · 本地演示'); }
+function finishLogin(key,name,label){
+  if(account) accountData[account.key]=parcels;
+  account={key,name,label};
+  parcels=accountData[key]||(accountData[key]=[]);
+  filter='全部';
+  $('login').classList.remove('show');
+  closeDetail(); go('home'); renderAccount(); renderHome(); renderList(); renderStats();
+  toast('已登录 '+name+' · 包裹数据按账号隔离');
+}
+function doLogin(){
+  if(!$('agree').checked){toast('请先阅读并同意用户协议与隐私政策');return}
+  finishLogin('wx_local_demo','微信用户','微信账号 · 本地演示');
+}
+function doLogout(){
+  if(!account){toast('当前未登录');return}
+  accountData[account.key]=parcels;
+  account=null; filter='全部';
+  $('login').classList.add('show');
+  closeDetail(); renderAccount();
+  toast('已退出登录 · 数据仍保留在本机');
+}
+function showLoginDemo(){
+  if(account) doLogout();
+  $('login').classList.add('show');
+  toast('演示微信授权登录 · 本地演示，不调用微信 SDK');
+}
+function switchAccountDemo(){
+  const next=(!account||account.key==='wx_local_demo')?'wx_other_demo':'wx_local_demo';
+  finishLogin(next,next==='wx_local_demo'?'微信用户':'另一个微信',next==='wx_local_demo'?'微信账号 · 本地演示':'微信账号 2 · 本地演示');
+}
+function editNameDemo(){
+  if(!account){toast('请先登录');return}
+  const name=window.prompt('修改昵称（1-16 个字符）',account.name);
+  if(name&&name.trim()){account.name=name.trim().slice(0,16);renderAccount();toast('昵称已更新')}
+}
+function renderAccount(){
+  const wechat=!!account;
+  $('pAvatar').textContent=account?account.name.slice(0,1).toUpperCase():'别';
+  $('pAvatar').style.background=wechat?'rgba(7,193,96,.14)':'';
+  $('pAvatar').style.color=wechat?'#07C160':'';
+  $('pName').textContent=account?account.name:'请先登录';
+  $('pAccount').textContent=account?account.label+' · 数据仅存本机':'登录后查看你的包裹';
+}
+function toggle(el){el.classList.toggle('on');toast(el.classList.contains('on')?'已开启':'已关闭')}
+let toastTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+iconHTML();renderAccount();renderHome();renderList();renderStats();
+</script>
+</body>
+</html>
