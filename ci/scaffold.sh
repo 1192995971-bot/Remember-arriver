@@ -45,8 +45,6 @@ if [ ! -f ios/Podfile ]; then
 cat > ios/Podfile <<'PODFILE'
 platform :ios, '16.0'
 
-cmake_minimum_required(VERSION 3.14)
-
 target 'Runner' do
   use_frameworks!
   use_modular_headers!
