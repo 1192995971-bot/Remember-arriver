@@ -10,7 +10,10 @@
 - `test/sms_parser_test.dart`：18 个短信解析单元测试。
 - `.github/workflows/build.yml`：Android / iOS 云端编译验证。
 - `.github/workflows/publish.yml`：把 Debug APK 发布到 GitHub Releases。
+- `.github/workflows/ios-ipa.yml`：在 macOS runner 上导出可安装的签名 IPA。
 - `ci/scaffold.sh`：CI 中生成干净 Flutter 工程骨架并补齐本项目文件。
+- `ci/ios_targets.rb`：注册 App Intents、Share Extension 与 App Groups 授权。
+- `IOS_SIGNING.md`：iOS 真机签名、Secrets 配置与安装指南。
 
 ## 核心能力
 
@@ -37,7 +40,7 @@ flutter run
 `build.yml` 在 `main` 分支推送时自动执行：
 
 - Android：静态分析、单元测试、`flutter build apk --debug`、上传 APK artifact。
-- iOS：静态分析、单元测试、注册 App Intents、`flutter build ios --no-codesign`。
+- iOS：静态分析、单元测试、配置 App Intents / Share Extension / App Groups、`flutter build ios --no-codesign`。
 
 最终通过的构建记录：Run `#47642307919`，Android 与 iOS 双端成功。
 
@@ -45,7 +48,16 @@ flutter run
 
 `publish.yml` 可手动触发，将已编译的 Debug APK 及 SHA256 校验文件发布到 GitHub Releases，供用户直接下载安装。
 
-GitHub Releases 是本项目唯一的安装包分发渠道。GitHub Packages 面向 npm、Maven、Docker/OCI 等开发依赖或容器镜像，不用于分发 APK。
+Android 安装包仅通过 GitHub Releases 分发。GitHub Packages 面向 npm、Maven、Docker/OCI 等开发依赖或容器镜像，不用于分发 APK。
+
+## iOS 真机安装
+
+`build.yml` 的 iOS 产物是**无签名** `Runner.app`，不能直接安装。需要在 Apple Developer 后台配置证书、描述文件与 App Group，再用 `ios-ipa.yml` 在 macOS runner 上导出签名 IPA。
+
+- 完整步骤见 [IOS_SIGNING.md](IOS_SIGNING.md)。
+- 需要 5 个 Repository Secrets（证书 `.p12`、两份描述文件、证书密码、Team ID）。
+- 导出方式支持 `app-store`（TestFlight）、`ad-hoc`、`development`；产物在 Actions 的 Artifacts 中。
+- 工程侧已补齐 `Runner` 与 `ShareExtension` 两个 target 的 App Groups 授权（`group.com.biewangna.app`），否则快捷指令 / 分享导入的短信主 App 读不到。
 
 ## 目录说明
 
@@ -64,5 +76,5 @@ test/         单元测试
 ## 当前边界
 
 - 微信登录是本地演示授权，未接入微信开放平台或服务端。
-- iOS 为无签名编译验证；真机安装仍需 Apple 开发者签名。
+- iOS 编译验证为无签名构建；真机安装需按 [IOS_SIGNING.md](IOS_SIGNING.md) 配置 Apple 开发者签名后导出 IPA。
 - APK 为 Debug 包，用于实机功能验证，不是正式签名发布包。
