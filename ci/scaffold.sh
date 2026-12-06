@@ -36,19 +36,40 @@ cp -R "$SRC/android/app/src/main/res/." android/app/src/main/res/
 # flutter_local_notifications 依赖 Java 8 脱糖（core library desugaring），
 # flutter create 生成的 build.gradle.kts 默认没开启，这里补上。
 GRADLE="android/app/build.gradle.kts"
-if grep -q 'compileOptions' "$GRADLE"; then
-  sed -i '/compileOptions[[:space:]]*{/a\        isCoreLibraryDesugaringEnabled = true' "$GRADLE"
-else
-  sed -i '/^android[[:space:]]*{/a\    compileOptions {\n        isCoreLibraryDesugaringEnabled = true\n        sourceCompatibility = JavaVersion.VERSION_1_8\n        targetCompatibility = JavaVersion.VERSION_1_8\n    }' "$GRADLE"
-fi
-if ! grep -q 'coreLibraryDesugaring' "$GRADLE"; then
-  cat >> "$GRADLE" <<'DEPS_EOF'
+python3 - "$GRADLE" <<'PY'
+import sys
 
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-}
-DEPS_EOF
-fi
+path = sys.argv[1]
+text = open(path, encoding='utf-8').read()
+
+if 'compileOptions' in text:
+    if 'isCoreLibraryDesugaringEnabled' not in text:
+        text = text.replace(
+            'compileOptions {',
+            'compileOptions {\n        isCoreLibraryDesugaringEnabled = true',
+            1,
+        )
+else:
+    text = text.replace(
+        'android {',
+        'android {\n'
+        '    compileOptions {\n'
+        '        isCoreLibraryDesugaringEnabled = true\n'
+        '        sourceCompatibility = JavaVersion.VERSION_1_8\n'
+        '        targetCompatibility = JavaVersion.VERSION_1_8\n'
+        '    }',
+        1,
+    )
+
+if 'coreLibraryDesugaring' not in text:
+    text += (
+        '\n\ndependencies {\n'
+        '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\n'
+        '}\n'
+    )
+
+open(path, 'w', encoding='utf-8').write(text)
+PY
 echo "已为 Android 开启 core library desugaring"
 
 echo "==> 覆盖 iOS 原生文件"
