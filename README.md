@@ -1,6 +1,16 @@
 # 别忘拿 · Remember Arriver
 
-一款把手机快递短信自动整理成私人包裹库的 Flutter App，兼容 Android / iOS。设计参考喜茶点单类应用：米白背景、墨绿点缀、大圆角卡片与克制留白。
+一款把手机快递短信自动整理成私人包裹库的应用，兼容 Android / iOS。设计参考喜茶点单类应用：米白背景、墨绿点缀、大圆角卡片与克制留白。
+
+## iPhone 个人使用：最简单方案（网页版 App）
+
+**不用 Apple Developer 账号、不用签名、不用电脑、不用每 7 天刷新。**
+
+<https://1192995971-bot.github.io/Remember-arriver/>
+
+用 Safari 打开 →「分享」→「添加到主屏幕」，桌面出现墨绿快递盒图标，点开全屏使用，和原生 App 几乎一样。首次打开点「微信一键登录」（本地演示授权）即可。首页「导入短信」支持粘贴短信全文自动识别；也可按 `pwa/IPHONE_PWA_GUIDE.md` 配一次快捷指令自动化。资源离线缓存、数据只存本机，支持导出备份 / 恢复。
+
+`../pwa/`：独立可部署的 PWA 源码（index.html / manifest / sw.js / icons），部署在 `gh-pages` 分支，由 GitHub Pages 提供 HTTPS。
 
 ## 本次交付内容
 
