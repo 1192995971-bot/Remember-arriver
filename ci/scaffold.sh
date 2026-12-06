@@ -75,9 +75,14 @@ echo "已为 Android 开启 core library desugaring"
 echo "==> 覆盖 iOS 原生文件"
 cp "$SRC/ios/Runner/AppDelegate.swift" ios/Runner/
 cp "$SRC/ios/Runner/Info.plist" ios/Runner/
+cp "$SRC/ios/Runner/Runner.entitlements" ios/Runner/
 # App Intents 文件先复制进去，再由 workflow 用 ruby 注册进 Xcode Target。
 cp "$SRC/ios/Runner/ImportParcelSmsIntent.swift" ios/Runner/
 cp "$SRC/ios/Runner/BiewangnaShortcuts.swift" ios/Runner/
+
+# 分享扩展（兜底导入入口）与它的授权文件；target 本身由 ci/ios_targets.rb 注册。
+mkdir -p ios/ShareExtension
+cp -R "$SRC/ios/ShareExtension/." ios/ShareExtension/
 
 echo "==> 补齐 iOS Podfile（新版 flutter create 可能不生成）"
 if [ ! -f ios/Podfile ]; then
