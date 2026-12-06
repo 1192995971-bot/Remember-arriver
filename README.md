@@ -12,6 +12,7 @@
 - `.github/workflows/publish.yml`：把 Debug APK 发布到 GitHub Releases。
 - `.github/workflows/ios-ipa.yml`：在 macOS runner 上导出可安装的签名 IPA（需付费开发者账号）。
 - `.github/workflows/ios-personal.yml`：无需任何 Secret，产出个人免费版**未签名 IPA**（免费 Apple ID 自签安装）。
+- `.github/workflows/ios-simulator.yml`：产出 iOS Simulator 版 `Runner.app.zip`，可上传 Appetize.io 在浏览器试玩。
 - `ci/scaffold.sh`：CI 中生成干净 Flutter 工程骨架并补齐本项目文件。
 - `ci/ios_targets.rb`：注册 App Intents、Share Extension 与 App Groups 授权。
 - `ci/ios_personal.rb`：精简 Xcode 工程，去掉 App Groups / 扩展 / entitlements。
@@ -62,6 +63,7 @@ Android 安装包仅通过 GitHub Releases 分发。GitHub Packages 面向 npm�
 - 用 **Sideloadly / AltStore / SideStore** 在 Windows 上用免费 Apple ID 重签名并安装到自己的 iPhone；步骤见 [IOS_PERSONAL_INSTALL.md](IOS_PERSONAL_INSTALL.md)。
 - 个人版已去掉 App Groups / Share Extension / App Intents，改用 URL Scheme `biewangna://import?text=`（快捷指令「信息」自动化）与 App 内「导入短信 → 粘贴导入」，避免免费账号重签名后共享容器失效。
 - 免费账号硬限制：7 天签名、最多 3 个侧载 App、10 个 App ID / 7 天；刷新不丢数据，卸载才会丢。本地通知不受影响。
+- 只想先在浏览器里试玩、不装真机：运行 `ios-simulator.yml` 得到 `Runner.app.zip`，上传 Appetize.io 即可；免费额度每月 30 分钟、单次 3 分钟，详见 [IOS_PERSONAL_INSTALL.md](IOS_PERSONAL_INSTALL.md)。
 
 ## iOS 真机安装（付费开发者账号）
 

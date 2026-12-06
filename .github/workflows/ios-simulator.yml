@@ -1,0 +1,102 @@
+name: 别忘拿 · iOS 模拟器构建包
+
+# 产出 iOS Simulator 版 Runner.app（非真机 IPA），可上传 Appetize.io
+# 在浏览器里直接试玩，不需要 Mac、不需要 Apple 开发者账号。
+# 说明见 IOS_PERSONAL_INSTALL.md「在浏览器里试 iOS 模拟器」一节。
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 产物版本标记
+        required: true
+        default: 'v0.1.0-simulator'
+      publish_release:
+        description: 是否同时发布到 GitHub Releases
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  simulator:
+    name: 构建 iOS Simulator .app
+    runs-on: macos-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: 补齐工程骨架
+        run: bash ci/scaffold.sh
+
+      - name: 配置个人版 Xcode 工程（去扩展 / 去签名）
+        run: |
+          gem install xcodeproj --no-document
+          ruby ci/ios_personal.rb
+
+      - name: 获取依赖
+        run: flutter pub get
+
+      - name: 运行单元测试
+        run: flutter test
+
+      - name: 构建模拟器版本
+        run: flutter build ios --simulator --no-codesign
+
+      - name: 打包 Runner.app.zip
+        run: |
+          set -euo pipefail
+          APP="$(find build/ios -maxdepth 4 -type d -name 'Runner.app' | head -n 1)"
+          test -n "$APP" || { echo "::error::未找到 Runner.app"; exit 1; }
+          echo "使用 App 包：$APP"
+          STAGE="$RUNNER_TEMP/sim-stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          cp -R "$APP" "$STAGE/Runner.app"
+          (cd "$STAGE" && zip -qry "$GITHUB_WORKSPACE/biewangna-simulator.zip" Runner.app)
+          shasum -a 256 biewangna-simulator.zip > biewangna-simulator.zip.sha256
+          ls -lh biewangna-simulator.zip*
+
+      - name: 上传模拟器包
+        uses: actions/upload-artifact@v4
+        with:
+          name: biewangna-ios-simulator
+          path: |
+            biewangna-simulator.zip
+            biewangna-simulator.zip.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: 发布到 Releases
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: 别忘拿 iOS 模拟器包 ${{ inputs.version }}
+          body: |
+            浏览器里试玩「别忘拿」 iOS 版用的**模拟器构建包**。
+
+            - `biewangna-simulator.zip` 内含 `Runner.app`，**不是 IPA**，不能装到真机。
+            - 用法：注册 [Appetize.io](https://appetize.io/)（可用 GitHub 登录）→ Apps → Upload App → 选这个 zip → Tap to Start。
+            - 免费额度：每月 30 分钟、单次会话 3 分钟，适合快速看界面和交互。
+            - 模拟器里没有真实短信和 Apple 服务；可点「我的 → 载入演示数据」查看效果，或用「导入短信 → 粘贴导入」手动录入。
+            - 真机安装请用 `v0.1.0-personal` 的未签名 IPA，步骤见仓库 [IOS_PERSONAL_INSTALL.md](https://github.com/${{ github.repository }}/blob/main/IOS_PERSONAL_INSTALL.md)。
+
+          draft: false
+          prerelease: true
+          files: |
+            biewangna-simulator.zip
+            biewangna-simulator.zip.sha256
+
+      - name: 输出构建摘要
+        run: |
+          echo "### iOS 模拟器包已生成" >> "$GITHUB_STEP_SUMMARY"
+          echo "产物：Actions Artifacts 中的 biewangna-ios-simulator" >> "$GITHUB_STEP_SUMMARY"
+          echo "用法：把 biewangna-simulator.zip 上传到 Appetize.io 即可在浏览器试玩。" >> "$GITHUB_STEP_SUMMARY"

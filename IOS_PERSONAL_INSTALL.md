@@ -112,6 +112,17 @@ iOS 不允许读短信收件箱，官方支持的通道是「快捷指令 → �
 
 所有包裹存于 App 沙盒内的 SQLite（`sqflite`），按本地账号 `userId` 隔离，不上传服务器。刷新签名不动数据；卸载 App、换 Bundle ID、抹掉手机才会丢。需要迁移时，用同一 Apple ID + 同一 Bundle ID 覆盖安装即可。App 内「我的 → 清空已归档记录」只清理数据库，不会删除手机短信。
 
+## 在浏览器里试 iOS 模拟器（不需要 Mac）
+
+如果只是想在电脑上先看看 iOS 版长什么样，可以用云端模拟器 **Appetize.io**：
+
+- 手动触发 `.github/workflows/ios-simulator.yml`，产出 `biewangna-simulator.zip`（内含 `Runner.app`，是**模拟器构建**，不是 IPA，不能装到真机）。
+- 注册 [Appetize.io](https://appetize.io/)（可用 GitHub 登录）→ `Apps → Upload App` → 选中这个 zip → `Tap to Start`，浏览器里就会出现一台虚拟 iPhone。
+- 免费额度：每月 30 分钟、**单次会话 3 分钟**；适合看界面和交互，不适合长期当手机用。
+- 功能边界：模拟器里没有真实短信和 Apple 服务；打开 App 后点「我的 → 载入演示数据」即可看到完整界面效果，也可用「导入短信 → 粘贴导入」手动录入一条短信。
+- Appetize 只收模拟器版 `.app`，直接上传真机 IPA 会被拒绝；想长期真机体验还是走上面的免费 Apple ID 侧载方案。
+- 若嫌 3 分钟太短，可考虑 MacinCloud / macbox / Limrun 等按小时租用云 Mac 跑 Xcode 模拟器，但对个人试用通常不划算。
+
 ## 合规提示
 
 本方案仅限**本人设备、个人使用**。免费 Apple ID 的签名不可分发给他人，也不要用侧载工具安装来路不明的 IPA。
