@@ -194,7 +194,7 @@ class SectionHeader extends StatelessWidget {
             title,
             style: const TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w650,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.3,
             ),
           ),
