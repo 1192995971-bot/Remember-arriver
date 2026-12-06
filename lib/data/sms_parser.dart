@@ -317,7 +317,8 @@ class SmsParser {
     } else {
       identifierType = IdentifierType.fingerprint;
       final hash = _fingerprint(lower);
-      number = hash.substring(0, 12);
+      // 指纹为 8 位十六进制，展示用的 number 取前 8 位即可，避免越界。
+      number = hash.length >= 12 ? hash.substring(0, 12) : hash;
       dedupKey = 'F:$hash';
     }
 
@@ -435,6 +436,8 @@ class SmsParser {
           .hasMatch(before)) {
         continue;
       }
+      // 紧跟在「详询 / 客服电话 / 联系」等语境后的号码是联系电话，不是运单号。
+      if (_contactContextPattern.hasMatch(before)) continue;
       final after = text.substring(m.end);
       if (RegExp(r'^\s*[』」\]】]?\s*(?:领取|取件|取货|提取|提货|取)').hasMatch(after) &&
           RegExp(r'(?:凭|取件码|取货码|提货码|提取码|验证码)[^，,。；;]{0,10}$')
@@ -447,11 +450,16 @@ class SmsParser {
   }
 
   static bool _isPhoneLike(String value) {
-    if (RegExp(r'^1\d{10}$').hasMatch(value)) return true;
+    if (RegExp(r'^1\d{9,10}$').hasMatch(value)) return true;
     if (RegExp(r'^[48]00\d{7}$').hasMatch(value)) return true;
     if (RegExp(r'^0\d{2,3}\d{7,8}$').hasMatch(value)) return true;
     return false;
   }
+
+  /// 候选数字出现在客服 / 联系电话语境时，一定不是运单号。
+  static final _contactContextPattern = RegExp(
+    r'(?:详询|咨询|客服|电话|联系|热线|致电|拨打|Tel|tel|TEL)[^0-9A-Za-z]{0,6}$',
+  );
 
   static final _codeToken = RegExp(r'[A-Za-z0-9]+(?:[-—_－][A-Za-z0-9]+)*');
 
