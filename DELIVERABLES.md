@@ -36,11 +36,12 @@
 
 > 修改 PWA 时：改 `main` 的 `pwa/`，然后把这 7 个文件同步到 `gh-pages` 根目录。GitHub Pages 只从 `gh-pages` 提供线上内容。
 
-## 三、安装包（GitHub Releases，三个独立 Tag）
+## 三、安装包（GitHub Releases，四个独立 Tag）
 
 | Tag | 资产 | 大小 | 用途 |
 |---|---|---|---|
-| `v0.1.0-debug` | `biewangna-debug.apk` + `.sha256` | 156,238,304 B | Android Debug 包，可实机安装 |
+| `v0.1.0-debug` | `biewangna-debug.apk` + `.sha256` | 156,238,304 B | 初版 Android Debug 包（历史留存） |
+| `v0.1.1-debug` | `biewangna-debug.apk` + `.sha256` | 156,239,296 B | **最新 Android Debug 包**，已同步 PWA 视觉与安全区精修 |
 | `v0.1.0-personal` | `biewangna-personal-unsigned.ipa` + `.sha256` | 7,277,897 B | iOS 个人免费版**未签名**包，需自己用免费 Apple ID 重签 |
 | `v0.1.0-simulator` | `biewangna-simulator.zip` + `.sha256` | 50,782,818 B | iOS 模拟器包，可上传 Appetize.io 浏览器试玩 |
 
@@ -49,8 +50,11 @@ Releases 列表：<https://github.com/1192995971-bot/Remember-arriver/releases>
 ### 校验值（SHA-256）
 
 ```
-biewangna-debug.apk
+biewangna-debug.apk (v0.1.0-debug)
 463401d74c2c1bc554237512a2f801807d31766fd7da6cc08cb14a9e3bf071a5
+
+biewangna-debug.apk (v0.1.1-debug)
+9aaf4435d32ce851412497e0af50711a404389c2054cb40509d48b14a6c42f01
 
 biewangna-personal-unsigned.ipa
 0f997be1175c812a8c3edc2b622ee95b54b58d9e0d064073f11bec11c5ac7123
@@ -62,12 +66,12 @@ pwa/index.html
 6aab3c8aeca67213272a3bf1ba6758f6e264a0feb5f493e3e075edec753bfc67
 ```
 
-本地工作区也保留了一份安装包副本：`flutter_app/artifacts/别忘拿-debug.apk`、`flutter_app/biewangna-personal-unsigned.ipa`，SHA-256 与上表一致。
+本地工作区 `flutter_app/artifacts/别忘拿-debug.apk` 与 `flutter_app/biewangna-personal-unsigned.ipa` 是首轮构建的副本（对应 `v0.1.0-debug` / `v0.1.0-personal`）。**最新 Android 包以 `v0.1.1-debug` Release 为准。**
 
 ## 四、真机测试建议路径
 
 1. **iPhone 个人自用（推荐）**：直接用上面的 PWA 在线地址，Safari 打开 → 添加到主屏幕。导入短信优先用「拷贝全文 + App 内粘贴」。
-2. **Android**：下载 `v0.1.0-debug` 的 APK 安装，可自动监听短信。
+2. **Android**：下载 `v0.1.1-debug` 的 APK 安装（视觉与 PWA 同步版），可自动监听短信。
 3. **iOS 想试原生体验**：下载 `v0.1.0-personal` 的未签名 IPA，按 `IOS_PERSONAL_INSTALL.md` 用免费 Apple ID 重签，每 7 天刷新。
 4. **只想先看看界面**：PWA 在线地址即可，或 `biewangna-prototype.html` 本地打开。
 

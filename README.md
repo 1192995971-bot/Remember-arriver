@@ -2,6 +2,8 @@
 
 一款把手机快递短信自动整理成私人包裹库的应用，兼容 Android / iOS。设计参考喜茶点单类应用：米白背景、墨绿点缀、大圆角卡片与克制留白。
 
+> 2026-12-07：Flutter 各主页面已统一使用 `SafeArea` 避让系统状态栏，并把 PWA 的视觉精修（字阶、品牌标识、Hero、快捷入口、空状态与底部 Dock）同步到 Android 端。
+
 ## iPhone 个人使用：最简单方案（网页版 App）
 
 **不用 Apple Developer 账号、不用签名、不用电脑、不用每 7 天刷新。**
@@ -57,11 +59,11 @@ flutter run
 - Android：静态分析、单元测试、`flutter build apk --debug`、上传 APK artifact。
 - iOS：静态分析、单元测试、配置 App Intents / Share Extension / App Groups、`flutter build ios --no-codesign`。
 
-最终通过的构建记录：Run `#47642307919`，Android 与 iOS 双端成功。
+最新构建记录：Run `#47785558238`（提交 `cac17ac`）——Android 静态分析、18 项测试与 APK 编译全部成功，APK artifact 已发布为 `v0.1.1-debug`。iOS job 在 macOS runner 排队后被取消（无 runner 分配，非代码编译失败）；此前双端完整通过记录为 Run `#47655599021`。
 
 ## 安装包发布
 
-`publish.yml` 可手动触发，将已编译的 Debug APK 及 SHA256 校验文件发布到 GitHub Releases，供用户直接下载安装。
+`publish.yml` 可手动触发，将已编译的 Debug APK 及 SHA256 校验文件发布到 GitHub Releases。当前最新安装包为 `v0.1.1-debug`（视觉与 PWA 同步版），历史 `v0.1.0-debug` 保留用于回溯。
 
 Android 安装包仅通过 GitHub Releases 分发。GitHub Packages 面向 npm、Maven、Docker/OCI 等开发依赖或容器镜像，不用于分发 APK。
 
