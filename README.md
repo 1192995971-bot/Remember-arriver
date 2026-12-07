@@ -21,7 +21,7 @@
 - `android/`、`ios/`：原生短信读取 / 快捷指令导入 / Share Extension 支持。
 - `test/sms_parser_test.dart`：18 个短信解析单元测试。
 - `.github/workflows/build.yml`：Android / iOS 云端编译验证。
-- `.github/workflows/publish.yml`：把 Debug APK 发布到 GitHub Releases。
+- `.github/workflows/publish.yml`：把轻量 Release APK（按 ABI 拆分）发布到 GitHub Releases。
 - `.github/workflows/ios-ipa.yml`：在 macOS runner 上导出可安装的签名 IPA（需付费开发者账号）。
 - `.github/workflows/ios-personal.yml`：无需任何 Secret，产出个人免费版**未签名 IPA**（免费 Apple ID 自签安装）。
 - `.github/workflows/ios-simulator.yml`：产出 iOS Simulator 版 `Runner.app.zip`，可上传 Appetize.io 在浏览器试玩。
@@ -56,14 +56,20 @@ flutter run
 
 `build.yml` 在 `main` 分支推送时自动执行：
 
-- Android：静态分析、单元测试、`flutter build apk --debug`、上传 APK artifact。
+- Android：静态分析、单元测试、`flutter build apk --release --split-per-abi --obfuscate`、上传各架构 APK 与符号表 artifact。
 - iOS：静态分析、单元测试、配置 App Intents / Share Extension / App Groups、`flutter build ios --no-codesign`。
 
-最新构建记录：Run `#47785558238`（提交 `cac17ac`）——Android 静态分析、18 项测试与 APK 编译全部成功，APK artifact 已发布为 `v0.1.1-debug`。iOS job 在 macOS runner 排队后被取消（无 runner 分配，非代码编译失败）；此前双端完整通过记录为 Run `#47655599021`。
+### APK 瘦身说明
+
+早期 `v0.1.0/0.1.1-debug` 是 Debug 包（约 156 MB）：包含全部 4 种 CPU 架构、JIT 运行时与完整调试符号。现改为 **Release 构建 + 按 ABI 拆分 + 代码混淆（obfuscate）**：
+
+- 每个 APK 只含单一 CPU 架构，体积大幅下降（现代手机选 `arm64-v8a` 即可）。
+- 混淆后的符号表单独存为 artifact，便于日后崩溃还原，不塞进安装包。
+- 依赖层移除了未使用的 `intl`。
 
 ## 安装包发布
 
-`publish.yml` 可手动触发，将已编译的 Debug APK 及 SHA256 校验文件发布到 GitHub Releases。当前最新安装包为 `v0.1.1-debug`（视觉与 PWA 同步版），历史 `v0.1.0-debug` 保留用于回溯。
+`publish.yml` 可手动触发，将已编译的**轻量 Release APK**（arm64-v8a / armeabi-v7a / x86_64 三个架构）及 SHA256 校验文件发布到 GitHub Releases。推荐下载 `app-arm64-v8a-release.apk`。历史 `v0.1.0-debug` / `v0.1.1-debug` 保留用于回溯。
 
 Android 安装包仅通过 GitHub Releases 分发。GitHub Packages 面向 npm、Maven、Docker/OCI 等开发依赖或容器镜像，不用于分发 APK。
 
@@ -105,4 +111,4 @@ test/         单元测试
 - 微信登录是本地演示授权，未接入微信开放平台或服务端。
 - iOS 编译验证为无签名构建；付费签名 IPA 按 [IOS_SIGNING.md](IOS_SIGNING.md) 配置，免费个人自签按 [IOS_PERSONAL_INSTALL.md](IOS_PERSONAL_INSTALL.md)。
 - 个人免费版 IPA 是未签名包，必须由本人免费 Apple ID 重签名后才能安装，且 7 天需刷新一次；仅限本人设备使用。
-- APK 为 Debug 包，用于实机功能验证，不是正式签名发布包。
+- 最新 APK 为 Release 轻量包，沿用 debug 签名以便个人直接安装，并非上架用的正式发布签名。

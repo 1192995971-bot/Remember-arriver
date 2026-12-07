@@ -15,8 +15,8 @@
 | `lib/` | Flutter 业务源码：短信解析、SQLite、本地账号、页面、主题 |
 | `android/`、`ios/` | 原生短信读取 / 快捷指令 / Share Extension / 个人版 URL Scheme |
 | `test/sms_parser_test.dart` | 18 个短信解析单元测试 |
-| `.github/workflows/build.yml` | Android / iOS 云端编译验证 |
-| `.github/workflows/publish.yml` | Debug APK 发布到 Releases |
+| `.github/workflows/build.yml` | Android / iOS 云端编译验证（Android 为 Release + ABI 拆分 + 混淆） |
+| `.github/workflows/publish.yml` | 轻量 Release APK 发布到 Releases |
 | `.github/workflows/ios-ipa.yml` | 付费账号签名 IPA 导出（需 5 个 Secrets） |
 | `.github/workflows/ios-personal.yml` | 免费 Apple ID 个人版未签名 IPA 构建 |
 | `.github/workflows/ios-simulator.yml` | iOS 模拟器 `Runner.app.zip` 构建（Appetize 试玩） |
