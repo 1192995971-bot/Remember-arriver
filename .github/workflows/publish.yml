@@ -32,8 +32,9 @@ jobs:
 
       - name: 整理安装包与校验文件
         run: |
+          # artifact 上传用了多路径，download 后会保留原始目录层级，需递归找 apk。
+          find dist -mindepth 2 -type f -name '*.apk' -exec mv -t dist/ {} +
           cd dist
-          # 主推 arm64-v8a（覆盖绝大多数现代真机），其余架构一并发布供老旧设备使用。
           for apk in *.apk; do
             [ -e "$apk" ] || continue
             sha256sum "$apk" > "$apk.sha256"
