@@ -99,27 +99,30 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 62,
-                    height: 62,
-                    decoration: BoxDecoration(
-                      color: AppColors.green,
-                      borderRadius: BorderRadius.circular(21),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.green.withOpacity(0.24),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Text(
-                        '别',
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                  Transform.translate(
+                    offset: const Offset(0, 10),
+                    child: Container(
+                      width: 62,
+                      height: 62,
+                      decoration: BoxDecoration(
+                        color: AppColors.green,
+                        borderRadius: BorderRadius.circular(21),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.green.withOpacity(0.24),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Text(
+                          '别',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -128,7 +131,7 @@ class _LoginPageState extends State<LoginPage> {
                   const Text(
                     '欢迎回来',
                     style: TextStyle(
-                      fontSize: 30,
+                      fontSize: 32,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.8,
                     ),
@@ -141,10 +144,10 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 34),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: AppColors.line),
                     ),
                     child: Column(
@@ -241,7 +244,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 18),
                   SizedBox(
                     width: double.infinity,
-                    height: 56,
+                    height: 58,
                     child: ElevatedButton.icon(
                       onPressed: _loading ? null : _submitWeChat,
                       icon: Container(
@@ -280,7 +283,7 @@ class _LoginPageState extends State<LoginPage> {
                             const Color(0xFF07C160).withOpacity(0.55),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(18),
                         ),
                       ),
                     ),

@@ -83,26 +83,26 @@ class SettingsPage extends StatelessWidget {
     final repo = ParcelRepository.instance;
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 10, 24, 116),
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 116),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               '我的',
               style: TextStyle(
-                fontSize: 26,
+                fontSize: 28,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
+                letterSpacing: -0.8,
               ),
             ),
             const SizedBox(height: 16),
             ValueListenableBuilder<AppUser?>(
               valueListenable: AuthService.instance.currentUser,
               builder: (context, user, _) => Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: AppColors.line),
                 ),
                 child: Row(

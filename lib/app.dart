@@ -61,16 +61,16 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: Container(
         margin: EdgeInsets.fromLTRB(18, 0, 18, bottom + 10),
-        height: 66,
+        height: 68,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: AppColors.line),
           boxShadow: [
             BoxShadow(
-              color: AppColors.green.withOpacity(0.12),
-              blurRadius: 26,
-              offset: const Offset(0, 10),
+              color: AppColors.green.withOpacity(0.16),
+              blurRadius: 40,
+              offset: const Offset(0, 12),
             ),
           ],
         ),

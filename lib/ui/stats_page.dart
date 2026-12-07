@@ -32,16 +32,16 @@ class StatsPage extends StatelessWidget {
           const trend = [2, 4, 1, 5, 3, 2, 4];
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 10, 24, 116),
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 116),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   '收件报告',
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
+                    letterSpacing: -0.8,
                   ),
                 ),
                 const SizedBox(height: 8),

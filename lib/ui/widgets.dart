@@ -193,9 +193,9 @@ class SectionHeader extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.3,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
             ),
           ),
           if (action != null)
@@ -203,7 +203,11 @@ class SectionHeader extends StatelessWidget {
               onTap: onAction,
               child: Text(
                 action!,
-                style: const TextStyle(fontSize: 12, color: AppColors.ink2),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.green2,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
         ],
@@ -218,10 +222,19 @@ class EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 28),
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.line),
+      ),
       child: Center(
-        child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.ink2)),
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 12, color: AppColors.ink2),
+        ),
       ),
     );
   }

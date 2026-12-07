@@ -47,13 +47,13 @@ class _ParcelListPageState extends State<ParcelListPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Padding(
-                padding: EdgeInsets.fromLTRB(24, 10, 24, 0),
+                padding: EdgeInsets.fromLTRB(24, 12, 24, 0),
                 child: Text(
                   '我的包裹',
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
+                    letterSpacing: -0.8,
                   ),
                 ),
               ),

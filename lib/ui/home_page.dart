@@ -29,7 +29,7 @@ class HomePage extends StatelessWidget {
               .toList();
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 10, 24, 116),
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 116),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -38,56 +38,93 @@ class HomePage extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: AppColors.green,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Text(
-                            '别',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [AppColors.green, AppColors.green2],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.green.withOpacity(0.20),
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                              alignment: Alignment.center,
+                              child: const Text(
+                                '别',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
-                          ),
+                            const Positioned(
+                              right: 6,
+                              bottom: 6,
+                              child: SizedBox(
+                                width: 5,
+                                height: 5,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFFA7D8BE),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 11),
+                        const SizedBox(width: 12),
                         const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               '别忘拿',
                               style: TextStyle(
-                                fontSize: 17,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
+                                letterSpacing: 0.2,
                               ),
                             ),
                             Text(
                               '快递都在这里',
-                              style: TextStyle(fontSize: 11, color: AppColors.ink2),
+                              style: TextStyle(fontSize: 11, color: AppColors.hint),
                             ),
                           ],
                         ),
                       ],
                     ),
                     Container(
-                      width: 38,
-                      height: 38,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(19),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: AppColors.line),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.green.withOpacity(0.06),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                      child: const Icon(Icons.notifications_none_rounded, size: 19),
+                      child: const Icon(Icons.notifications_none_rounded, size: 20),
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 18),
                 Text(
                   '下午好，今天有 ${active.length} 个包裹在路上',
                   style: const TextStyle(fontSize: 13, color: AppColors.ink2),
@@ -102,13 +139,13 @@ class HomePage extends StatelessWidget {
                       label: '查快递',
                       onTap: () => onTab(1),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     _QuickAction(
                       icon: Icons.sms_outlined,
                       label: '导入短信',
                       onTap: () => _importSms(context),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     _QuickAction(
                       icon: Icons.insights_outlined,
                       label: '本月统计',
@@ -235,7 +272,7 @@ class _HeroCard extends StatelessWidget {
       children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+          padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.xl),
             gradient: const LinearGradient(
@@ -245,9 +282,9 @@ class _HeroCard extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.green.withOpacity(0.22),
-                blurRadius: 30,
-                offset: const Offset(0, 14),
+                color: AppColors.green.withOpacity(0.24),
+                blurRadius: 38,
+                offset: const Offset(0, 18),
               ),
             ],
           ),
@@ -258,8 +295,9 @@ class _HeroCard extends StatelessWidget {
                 'IN TRANSIT · 在途包裹',
                 style: TextStyle(
                   fontSize: 11,
+                  fontWeight: FontWeight.w600,
                   color: Colors.white70,
-                  letterSpacing: 1.1,
+                  letterSpacing: 1.4,
                 ),
               ),
               const SizedBox(height: 2),
@@ -270,11 +308,11 @@ class _HeroCard extends StatelessWidget {
                   Text(
                     '$count',
                     style: const TextStyle(
-                      fontSize: 48,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 52,
+                      height: 1.08,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
-                      letterSpacing: -2,
+                      letterSpacing: -2.4,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -333,25 +371,39 @@ class _QuickAction extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.line),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.green.withOpacity(0.05),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Column(
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   color: AppColors.greenSoft,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(icon, size: 18, color: AppColors.green),
+                child: Icon(icon, size: 19, color: AppColors.green),
               ),
-              const SizedBox(height: 8),
-              Text(label, style: const TextStyle(fontSize: 12, color: AppColors.ink2)),
+              const SizedBox(height: 10),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.ink2,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
         ),
