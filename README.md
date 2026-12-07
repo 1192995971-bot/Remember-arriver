@@ -59,6 +59,8 @@ flutter run
 - Android：静态分析、单元测试、`flutter build apk --release --split-per-abi --obfuscate`、上传各架构 APK 与符号表 artifact。
 - iOS：静态分析、单元测试、配置 App Intents / Share Extension / App Groups、`flutter build ios --no-codesign`。
 
+> 最新云端记录：编译验证 Run `#47799942860`（提交 `fd317093`）双端通过；发布 Run `#47802041451` 已产出 `v0.2.0-release` 的全部 6 个资产。
+
 ### APK 瘦身说明
 
 早期 `v0.1.0/0.1.1-debug` 是 Debug 包（约 156 MB）：包含全部 4 种 CPU 架构、JIT 运行时与完整调试符号。现改为 **Release 构建 + 按 ABI 拆分 + 代码混淆（obfuscate）**：
