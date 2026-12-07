@@ -8,7 +8,7 @@
 
 ---
 
-## 一、代码与文档（仓库 `main` 分支，53 + 7 个文件）
+## 一、代码与文档（仓库 `main` 分支，54 + 7 个文件）
 
 | 路径 | 内容 |
 |---|---|
@@ -27,6 +27,12 @@
 | `README.md` | 项目总说明，顶部为 iPhone 最简方案 |
 | **`pwa/`** | **iPhone 最简方案完整源码（本次新增归档）** |
 | `pwa/IPHONE_PWA_GUIDE.md` | iPhone 网页版 App 安装与短信导入指南 |
+
+## 一·补、云端构建验证状态（2026-12-07）
+
+- 编译验证 Run `#47799942860`（提交 `fd317093`）：Android 与 iOS 双端全部通过，产出轻量 Release APK（3 个 ABI + 符号表）。
+- 发布 Run `#47802041451`：成功将 6 个资产发布到 `v0.2.0-release`。
+- 后续提交 `98572ab3` 的编译验证 Run `#47802022373`：Android 已通过；iOS 在 macOS runner 排队，属资源等待，非代码失败。
 
 ## 二、部署站点（仓库 `gh-pages` 分支，由 GitHub Pages 提供服务）
 
@@ -69,7 +75,7 @@ biewangna-prototype.html
 1a04bc767edd9b65d0a7359eacf391f36b4159f770cce3debc33b02c3ad087d0
 
 pwa/index.html
-6aab3c8aeca67213272a3bf1ba6758f6e264a0feb5f493e3e075edec753bfc67
+ec2cfb72350055999978e776ae30bc2bbc7adbedd857c1376217ef83e1046943
 ```
 
 本地工作区 `flutter_app/artifacts/app-arm64-v8a-release.apk`（+ `.sha256`）是 `v0.2.0-release` 轻量包的副本，SHA-256 与上表一致；`flutter_app/artifacts/别忘拿-debug.apk` 与 `flutter_app/biewangna-personal-unsigned.ipa` 是首轮构建副本。**最新 Android 包以 `v0.2.0-release` 的 `app-arm64-v8a-release.apk` 为准。**
