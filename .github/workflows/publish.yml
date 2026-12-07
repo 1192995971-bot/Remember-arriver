@@ -6,11 +6,9 @@ on:
       run_id:
         description: 已成功编译的 Actions Run ID
         required: true
-        default: '47642307919'
       version:
-        description: 发布版本号
+        description: 发布版本号（如 v0.2.0-release）
         required: true
-        default: 'v0.1.0-debug'
 
 permissions:
   contents: write
@@ -27,37 +25,41 @@ jobs:
       - name: 下载已编译的 APK
         uses: actions/download-artifact@v4
         with:
-          name: biewangna-apk-debug
+          name: biewangna-apk-release
           run-id: ${{ inputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: dist
 
       - name: 整理安装包与校验文件
         run: |
-          APK=$(find dist -type f -name '*.apk' | head -n 1)
-          test -n "$APK"
-          mv "$APK" dist/biewangna-debug.apk
           cd dist
-          sha256sum biewangna-debug.apk > biewangna-debug.apk.sha256
+          # 主推 arm64-v8a（覆盖绝大多数现代真机），其余架构一并发布供老旧设备使用。
+          for apk in *.apk; do
+            [ -e "$apk" ] || continue
+            sha256sum "$apk" > "$apk.sha256"
+          done
           ls -lh
 
       - name: 发布 GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
-          name: 别忘拿 Debug 安装包 ${{ inputs.version }}
+          name: 别忘拿 轻量安装包 ${{ inputs.version }}
           body: |
-            Flutter 双端快递短信管理 App 的 Android Debug 安装包。
+            Flutter 双端快递短信管理 App 的 **Android Release 轻量安装包**。
 
             - 来源：GitHub Actions Run `${{ inputs.run_id }}`
-            - Android / iOS 云端编译验证均已通过
-            - 微信登录为本地演示授权
-            - iOS 为无签名编译验证，未生成 IPA
-            - `biewangna-debug.apk.sha256` 为安装包校验文件
+            - Release 构建 + 按 ABI 拆分 + 代码混淆，体积远小于旧 Debug 包
+            - `app-arm64-v8a-release.apk`：推荐，覆盖绝大多数现代安卓手机
+            - `app-armeabi-v7a-release.apk`：兼容 32 位老旧设备
+            - `app-x86_64-release.apk`：模拟器 / x86 设备
+            - 每个包均有同名 `.sha256` 校验文件
+            - 微信登录为本地演示授权，不联网、不调微信 SDK
+            - Android 可自动监听短信；iOS 走 PWA 网页版
 
-            APK 仅通过 GitHub Releases 分发；GitHub Packages 用于开发依赖与容器镜像，不作为本项目的安装包渠道。
+            APK 仅通过 GitHub Releases 分发。首次安装或签名冲突时请先卸载旧版。
           draft: false
-          prerelease: true
+          prerelease: false
           files: |
-            dist/biewangna-debug.apk
-            dist/biewangna-debug.apk.sha256
+            dist/*.apk
+            dist/*.sha256

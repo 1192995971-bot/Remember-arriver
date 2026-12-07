@@ -68,9 +68,19 @@ if 'coreLibraryDesugaring' not in text:
         '}\n'
     )
 
+# Release 构建沿用 debug 签名，保证个人分发的 APK 可直接安装。
+if 'release {' in text:
+    release_section = text.split('release {', 1)[1][:400]
+    if 'signingConfig' not in release_section:
+        text = text.replace(
+            'release {',
+            'release {\n            signingConfig = signingConfigs.getByName("debug")',
+            1,
+        )
+
 open(path, 'w', encoding='utf-8').write(text)
 PY
-echo "已为 Android 开启 core library desugaring"
+echo "已为 Android 开启 core library desugaring 与 Release 签名"
 
 echo "==> 覆盖 iOS 原生文件"
 cp "$SRC/ios/Runner/AppDelegate.swift" ios/Runner/

@@ -32,14 +32,18 @@ jobs:
       - name: 运行单元测试
         run: flutter test
 
-      - name: 编译 Debug APK
-        run: flutter build apk --debug
+      - name: 编译 Release APK（按 ABI 拆分 + 混淆，显著减小体积）
+        run: |
+          flutter build apk --release --split-per-abi \
+            --obfuscate --split-debug-info=build/symbols
 
-      - name: 上传 APK 产物
+      - name: 上传 APK 与符号表产物
         uses: actions/upload-artifact@v4
         with:
-          name: biewangna-apk-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: biewangna-apk-release
+          path: |
+            build/app/outputs/flutter-apk/*.apk
+            build/symbols/**
           if-no-files-found: error
 
   ios:
