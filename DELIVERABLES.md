@@ -36,12 +36,15 @@
 
 > 修改 PWA 时：改 `main` 的 `pwa/`，然后把这 7 个文件同步到 `gh-pages` 根目录。GitHub Pages 只从 `gh-pages` 提供线上内容。
 
-## 三、安装包（GitHub Releases，四个独立 Tag）
+## 三、安装包（GitHub Releases，五个独立 Tag）
 
 | Tag | 资产 | 大小 | 用途 |
 |---|---|---|---|
 | `v0.1.0-debug` | `biewangna-debug.apk` + `.sha256` | 156,238,304 B | 初版 Android Debug 包（历史留存） |
-| `v0.1.1-debug` | `biewangna-debug.apk` + `.sha256` | 156,239,296 B | **最新 Android Debug 包**，已同步 PWA 视觉与安全区精修 |
+| `v0.1.1-debug` | `biewangna-debug.apk` + `.sha256` | 156,239,296 B | Android Debug 包，已同步 PWA 视觉与安全区精修（历史留存） |
+| **`v0.2.0-release`** | `app-arm64-v8a-release.apk` + `.sha256` | **17,026,754 B（16.2 MB）** | **最新轻量包（推荐）**，Release + 混淆，较 Debug 缩小 89% |
+| `v0.2.0-release` | `app-armeabi-v7a-release.apk` + `.sha256` | 14,466,494 B（13.8 MB） | 32 位老旧设备 |
+| `v0.2.0-release` | `app-x86_64-release.apk` + `.sha256` | 18,327,702 B（17.5 MB） | 模拟器 / x86 设备 |
 | `v0.1.0-personal` | `biewangna-personal-unsigned.ipa` + `.sha256` | 7,277,897 B | iOS 个人免费版**未签名**包，需自己用免费 Apple ID 重签 |
 | `v0.1.0-simulator` | `biewangna-simulator.zip` + `.sha256` | 50,782,818 B | iOS 模拟器包，可上传 Appetize.io 浏览器试玩 |
 
@@ -56,6 +59,9 @@ biewangna-debug.apk (v0.1.0-debug)
 biewangna-debug.apk (v0.1.1-debug)
 9aaf4435d32ce851412497e0af50711a404389c2054cb40509d48b14a6c42f01
 
+app-arm64-v8a-release.apk (v0.2.0-release，推荐)
+7f8b78190f3a54aeb13f3a1b2f9969fae2a09a5e768cc078306fb9408d61972e
+
 biewangna-personal-unsigned.ipa
 0f997be1175c812a8c3edc2b622ee95b54b58d9e0d064073f11bec11c5ac7123
 
@@ -66,12 +72,12 @@ pwa/index.html
 6aab3c8aeca67213272a3bf1ba6758f6e264a0feb5f493e3e075edec753bfc67
 ```
 
-本地工作区 `flutter_app/artifacts/别忘拿-debug.apk` 与 `flutter_app/biewangna-personal-unsigned.ipa` 是首轮构建的副本（对应 `v0.1.0-debug` / `v0.1.0-personal`）。**最新 Android 包以 `v0.1.1-debug` Release 为准。**
+本地工作区 `flutter_app/artifacts/app-arm64-v8a-release.apk`（+ `.sha256`）是 `v0.2.0-release` 轻量包的副本，SHA-256 与上表一致；`flutter_app/artifacts/别忘拿-debug.apk` 与 `flutter_app/biewangna-personal-unsigned.ipa` 是首轮构建副本。**最新 Android 包以 `v0.2.0-release` 的 `app-arm64-v8a-release.apk` 为准。**
 
 ## 四、真机测试建议路径
 
 1. **iPhone 个人自用（推荐）**：直接用上面的 PWA 在线地址，Safari 打开 → 添加到主屏幕。导入短信优先用「拷贝全文 + App 内粘贴」。
-2. **Android**：下载 `v0.1.1-debug` 的 APK 安装（视觉与 PWA 同步版），可自动监听短信。
+2. **Android**：下载 `v0.2.0-release` 的 `app-arm64-v8a-release.apk`（16.2 MB，推荐）安装，可自动监听短信。老旧 32 位设备选 `app-armeabi-v7a-release.apk`。首次安装或签名冲突时先卸载旧版。
 3. **iOS 想试原生体验**：下载 `v0.1.0-personal` 的未签名 IPA，按 `IOS_PERSONAL_INSTALL.md` 用免费 Apple ID 重签，每 7 天刷新。
 4. **只想先看看界面**：PWA 在线地址即可，或 `biewangna-prototype.html` 本地打开。
 
