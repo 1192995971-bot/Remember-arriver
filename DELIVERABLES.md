@@ -75,8 +75,10 @@ biewangna-prototype.html
 1a04bc767edd9b65d0a7359eacf391f36b4159f770cce3debc33b02c3ad087d0
 
 pwa/index.html
-ec2cfb72350055999978e776ae30bc2bbc7adbedd857c1376217ef83e1046943
+d51dbcd684cd44cb8e23e364879c053156a6b9965d049b587c3fa38be93ffcb3
 ```
+
+> 2026-12-08 快捷指令导入修复：PWA 缓存升级到 `v3`，URL 导入兼容 `sms/text/body/content` 参数与 iOS 二次 URL 编码，新增常驻结果横幅与「我的 → 快捷指令自动化诊断」面板（显示收到的原文、解码结果与解析结果）。快捷指令的关键改动是把「URL 编码」的内容从「快捷指令输入」改成「信息内容」。
 
 本地工作区 `flutter_app/artifacts/app-arm64-v8a-release.apk`（+ `.sha256`）是 `v0.2.0-release` 轻量包的副本，SHA-256 与上表一致；`flutter_app/artifacts/别忘拿-debug.apk` 与 `flutter_app/biewangna-personal-unsigned.ipa` 是首轮构建副本。**最新 Android 包以 `v0.2.0-release` 的 `app-arm64-v8a-release.apk` 为准。**
 
