@@ -2,6 +2,8 @@
 
 一款把手机快递短信自动整理成私人包裹库的应用，兼容 Android / iOS。设计参考喜茶点单类应用：米白背景、墨绿点缀、大圆角卡片与克制留白。
 
+> 2026-12-07：Flutter 各主页面已统一使用 `SafeArea` 避让系统状态栏，并把 PWA 的视觉精修（字阶、品牌标识、Hero、快捷入口、空状态与底部 Dock）同步到 Android 端。
+
 ## iPhone 个人使用：最简单方案（网页版 App）
 
 **不用 Apple Developer 账号、不用签名、不用电脑、不用每 7 天刷新。**
@@ -10,16 +12,18 @@
 
 用 Safari 打开 →「分享」→「添加到主屏幕」，桌面出现墨绿快递盒图标，点开全屏使用，和原生 App 几乎一样。首次打开点「微信一键登录」（本地演示授权）即可。首页「导入短信」支持粘贴短信全文自动识别；也可按 `pwa/IPHONE_PWA_GUIDE.md` 配一次快捷指令自动化。资源离线缓存、数据只存本机，支持导出备份 / 恢复。
 
-`../pwa/`：独立可部署的 PWA 源码（index.html / manifest / sw.js / icons），部署在 `gh-pages` 分支，由 GitHub Pages 提供 HTTPS。
+> 2026-12-08：修复 iPhone 快捷指令自动化「打开网址但不导入」的问题。URL 导入现在兼容二次编码与多种参数名，新增常驻结果横幅和「我的 → 快捷指令自动化诊断」面板；快捷指令配置要点是把「URL 编码」的内容选为「信息内容」（不是「快捷指令输入」）。PWA 缓存升级到 v3。
+
+`pwa/`：独立可部署的 PWA 源码（index.html / manifest / sw.js / icons），部署在 `gh-pages` 分支，由 GitHub Pages 提供 HTTPS。
 
 ## 本次交付内容
 
-- `../biewangna-prototype.html`：可直接打开的高保真交互原型（首页、包裹列表、详情时间轴、统计、设置、登录）。
+- `biewangna-prototype.html`：可直接打开的高保真交互原型（首页、包裹列表、详情时间轴、统计、设置、登录）。
 - `lib/`：Flutter 业务源码，包括短信解析、SQLite 数据库、本地账号、页面与主题。
 - `android/`、`ios/`：原生短信读取 / 快捷指令导入 / Share Extension 支持。
 - `test/sms_parser_test.dart`：18 个短信解析单元测试。
 - `.github/workflows/build.yml`：Android / iOS 云端编译验证。
-- `.github/workflows/publish.yml`：把 Debug APK 发布到 GitHub Releases。
+- `.github/workflows/publish.yml`：把轻量 Release APK（按 ABI 拆分）发布到 GitHub Releases。
 - `.github/workflows/ios-ipa.yml`：在 macOS runner 上导出可安装的签名 IPA（需付费开发者账号）。
 - `.github/workflows/ios-personal.yml`：无需任何 Secret，产出个人免费版**未签名 IPA**（免费 Apple ID 自签安装）。
 - `.github/workflows/ios-simulator.yml`：产出 iOS Simulator 版 `Runner.app.zip`，可上传 Appetize.io 在浏览器试玩。
@@ -54,14 +58,22 @@ flutter run
 
 `build.yml` 在 `main` 分支推送时自动执行：
 
-- Android：静态分析、单元测试、`flutter build apk --debug`、上传 APK artifact。
+- Android：静态分析、单元测试、`flutter build apk --release --split-per-abi --obfuscate`、上传各架构 APK 与符号表 artifact。
 - iOS：静态分析、单元测试、配置 App Intents / Share Extension / App Groups、`flutter build ios --no-codesign`。
 
-最终通过的构建记录：Run `#47642307919`，Android 与 iOS 双端成功。
+> 最新云端记录：编译验证 Run `#47799942860`（提交 `fd317093`）双端通过；发布 Run `#47802041451` 已产出 `v0.2.0-release` 的全部 6 个资产。
+
+### APK 瘦身说明
+
+早期 `v0.1.0/0.1.1-debug` 是 Debug 包（约 156 MB）：包含全部 4 种 CPU 架构、JIT 运行时与完整调试符号。现改为 **Release 构建 + 按 ABI 拆分 + 代码混淆（obfuscate）**：
+
+- 每个 APK 只含单一 CPU 架构，体积大幅下降（现代手机选 `arm64-v8a` 即可）。
+- 混淆后的符号表单独存为 artifact，便于日后崩溃还原，不塞进安装包。
+- 依赖层移除了未使用的 `intl`。
 
 ## 安装包发布
 
-`publish.yml` 可手动触发，将已编译的 Debug APK 及 SHA256 校验文件发布到 GitHub Releases，供用户直接下载安装。
+`publish.yml` 可手动触发，将已编译的**轻量 Release APK**（arm64-v8a / armeabi-v7a / x86_64 三个架构）及 SHA256 校验文件发布到 GitHub Releases。推荐下载 `app-arm64-v8a-release.apk`。历史 `v0.1.0-debug` / `v0.1.1-debug` 保留用于回溯。
 
 Android 安装包仅通过 GitHub Releases 分发。GitHub Packages 面向 npm、Maven、Docker/OCI 等开发依赖或容器镜像，不用于分发 APK。
 
@@ -103,4 +115,4 @@ test/         单元测试
 - 微信登录是本地演示授权，未接入微信开放平台或服务端。
 - iOS 编译验证为无签名构建；付费签名 IPA 按 [IOS_SIGNING.md](IOS_SIGNING.md) 配置，免费个人自签按 [IOS_PERSONAL_INSTALL.md](IOS_PERSONAL_INSTALL.md)。
 - 个人免费版 IPA 是未签名包，必须由本人免费 Apple ID 重签名后才能安装，且 7 天需刷新一次；仅限本人设备使用。
-- APK 为 Debug 包，用于实机功能验证，不是正式签名发布包。
+- 最新 APK 为 Release 轻量包，沿用 debug 签名以便个人直接安装，并非上架用的正式发布签名。
