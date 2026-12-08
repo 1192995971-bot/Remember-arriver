@@ -171,6 +171,23 @@
   .toast{position:absolute;bottom:calc(92px + var(--safe-b));left:50%;transform:translate(-50%,14px);background:rgba(24,24,27,.92);color:#fff;font-size:12px;padding:11px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* 快捷指令自动导入结果：常驻横幅，避免一闪而过 */
+  .auto-result{position:absolute;top:calc(8px + var(--safe-t));left:14px;right:14px;z-index:58;background:var(--surface);border:1px solid var(--green-line);border-radius:18px;padding:13px 13px 12px;box-shadow:0 14px 34px rgba(30,58,50,.18);display:none;gap:10px;align-items:flex-start}
+  .auto-result.show{display:flex}
+  .auto-result.err{border-color:#EBCFC4}
+  .auto-result .ar-ico{width:28px;height:28px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;flex:none}
+  .auto-result.err .ar-ico{background:#B4614A}
+  .auto-result .ar-body{flex:1;min-width:0}
+  .auto-result b{display:block;font-size:13px;color:var(--green);margin-bottom:3px}
+  .auto-result.err b{color:#A14E37}
+  .auto-result p{font-size:11px;color:var(--ink2);line-height:1.6;word-break:break-all;max-height:54px;overflow:hidden}
+  .auto-result .ar-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .auto-result .ar-actions button{border:1px solid var(--green-line);background:var(--green-soft);color:var(--green);border-radius:10px;padding:6px 10px;font-size:11px;cursor:pointer;font-family:var(--font)}
+  .auto-result .ar-x{width:22px;height:22px;border-radius:50%;background:rgba(24,24,27,.06);color:var(--ink2);display:grid;place-items:center;font-size:15px;cursor:pointer;flex:none}
+  .diag-box{background:#F7F6F2;border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-size:11px;line-height:1.75;color:#4B5563;word-break:break-all;max-height:210px;overflow:auto;margin-bottom:10px}
+  .diag-box b{color:var(--green)}
+  .diag-box .bad{color:#A14E37}
+
   .login{position:absolute;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;padding:66px 28px 28px;overflow-y:auto;scrollbar-width:none}
   .login::-webkit-scrollbar{display:none}
   .login.show{display:flex}
@@ -363,6 +380,7 @@
           <div class="group-t">短信接入</div>
           <div class="row" onclick="openImport()"><span class="ri" id="riMsg"></span><span class="rl">导入快递短信<small>粘贴短信全文，自动识别单号 / 取件码</small></span><span class="arrow" id="ar1"></span></div>
           <div class="row" onclick="showHelp()"><span class="ri" id="riShare"></span><span class="rl">快捷指令自动导入<small>iPhone 收到匹配短信时自动交给本 App</small></span><span class="arrow" id="ar2"></span></div>
+          <div class="row" onclick="showDiag()"><span class="ri" id="riDiag"></span><span class="rl">自动化诊断<small>查看最近一次收到的短信与解析结果</small></span><span class="arrow" id="ar7"></span></div>
         </div>
         <div class="group">
           <div class="group-t">数据</div>
@@ -408,6 +426,12 @@
     <div class="home-ind"></div>
     <div class="toast" id="toast"></div>
 
+    <div class="auto-result" id="autoResult">
+      <div class="ar-ico" id="arIco">✓</div>
+      <div class="ar-body"><b id="arTitle"></b><p id="arDesc"></p><div class="ar-actions" id="arActions"></div></div>
+      <div class="ar-x" onclick="hideAutoResult()">×</div>
+    </div>
+
     <div class="sheet-mask" id="mask" onclick="closeSheet()"></div>
     <div class="sheet" id="sheet">
       <div class="sheet-h"></div>
@@ -419,7 +443,7 @@
         <button class="btn-primary" onclick="doImport()">识别并导入</button>
       </div>
       <div class="tip-box" id="sheetTip">
-        <b>iPhone 自动化：</b>快捷指令 →「自动化」→「信息」→ 匹配「快递 / 取件 / 领取」→ 立即运行 → 添加动作「打开 URL」填入本 App 网址并带上 <b>?sms=短信内容</b>（用「URL 编码」动作处理内容）。如果自动化打开的页面与桌面图标数据不一致，就用上面的「粘贴」按钮最稳。
+        <b>iPhone 自动化：</b>快捷指令 →「自动化」→「信息」→ 匹配「快递 / 取件」→ 立即运行、关掉询问 →「URL 编码」选「信息内容」→「打开 URL」填入 <b>本 App 网址 + ?sms=编码结果</b>。没导入就到「我的 → 自动化诊断」看收到的内容；与桌面图标数据不一致时用「粘贴」最稳。
       </div>
     </div>
   </div>
@@ -659,37 +683,144 @@ async function pasteFromClipboard(){
     $('smsText').value=t;toast('已粘贴短信内容，点「识别并导入」');
   }catch(e){$('smsText').focus();toast('无法自动读取剪贴板，请长按输入框手动粘贴')}
 }
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);toast('已复制到剪贴板')}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('已复制到剪贴板')}catch(_){toast('复制失败，请手动长按选择')}
+    document.body.removeChild(ta);
+  }
+}
 function openImport(){
   if(!state.account){toast('请先登录');return}
   $('sheetTitle').textContent='导入快递短信';
   $('sheetDesc').textContent='把快递短信全文粘贴到下面，点「识别并导入」。支持一条短信多个取件码。';
   $('sheetTip').style.display='';
   $('pasteBtn').style.display='';
+  $('smsText').style.display='';
+  const box=$('diagBox');if(box)box.style.display='none';
   $('mask').classList.add('open');$('sheet').classList.add('open');
 }
 function closeSheet(){$('mask').classList.remove('open');$('sheet').classList.remove('open')}
 function showHelp(){
   $('sheetTitle').textContent='iPhone 自动导入怎么设';
   $('sheetDesc').textContent='iOS 不开放短信读取权限，苹果官方支持的方式是用「快捷指令」的「信息」自动化把短信交给本 App。';
-  $('sheetTip').innerHTML='<b>一次性设置：</b>① 打开「快捷指令」→「自动化」→ 新建自动化 → 选「信息」，条件设为「信息包含：快递」；② 运行方式选「立即运行」，关掉「运行前询问」；③ 添加动作「URL 编码」，输入「快捷指令输入」；④ 添加动作「打开 URL」，填入：<br><br><b>'+location.origin+location.pathname+'?sms=</b> 后面接上刚才的编码结果。<br><br>再建一条包含「取件」的自动化即可。如果自动化打开的页面与桌面图标数据不一致，请回到主屏幕图标，用「导入短信 → 粘贴」最稳。';
-  $('pasteBtn').style.display='none';
+  $('sheetTip').innerHTML='<b>一次性设置：</b>① 「快捷指令」→「自动化」→ 新建 → 选「信息」，条件「信息包含：快递」，运行方式选「立即运行」并关闭「运行前询问」；② 加动作「URL 编码」，内容选「信息内容」（不是「快捷指令输入」）；③ 加动作「文本」，填入 <b>'+location.origin+location.pathname+'?sms=</b> 并把上一步编码结果接在后面；④ 加动作「打开 URL」，内容选第③步的文本。<br><br>再建一条包含「取件」的自动化。若打开后没导入，到「我的 → 自动化诊断」看收到的内容；若与桌面图标数据不一致，用「导入短信 → 粘贴」最稳。';
+  $('pasteBtn').style.display='none';$('smsText').style.display='none';
+  const box=$('diagBox');if(box)box.style.display='none';
   $('mask').classList.add('open');$('sheet').classList.add('open');
 }
 function fillExample(){
   $('smsText').value='【中通快递】包裹已到小董新南四街五羊本田路口弯进来，请凭1-4-30047领取。';
   openImport();
 }
-function handleUrlImport(){
-  const q=new URLSearchParams(location.search);
-  const sms=q.get('sms');
-  if(sms){
-    if(!state.account)state.account={key:'wx_local_demo',name:'微信用户'};
-    const items=parseSms(sms);let added=0;const keys=new Set(state.parcels.map(p=>p.dedupKey));
-    for(const p of items){if(keys.has(p.dedupKey))continue;keys.add(p.dedupKey);state.parcels.unshift(p);added++}
-    save();
-    try{history.replaceState(null,'',location.pathname)}catch(e){}
-    setTimeout(()=>{renderAll();toast(added?('已自动导入 '+added+' 个包裹'):'短信已解析，无新增包裹')},300);
+/* ---- 快捷指令 URL 导入（健壮版） ----
+   兼容：?sms= / ?text= / ?body= / ?content= / #sms= ，
+   以及 iOS 快捷指令常见的「二次 URL 编码」（%25E4%25B8%25AD → 中文）。 */
+const DIAG_KEY='biewangna_pwa_auto_diag';
+function tryDecode(s){
+  // 反复解码，直到不再是百分号编码或达到上限，解决快捷指令双重编码
+  for(let i=0;i<4;i++){
+    if(!/%[0-9A-Fa-f]{2}/.test(s))break;
+    let d;try{d=decodeURIComponent(s)}catch(e){break}
+    if(d===s)break;
+    s=d;
   }
+  // 兼容「+」代替空格的表单编码
+  if(s.indexOf('%')<0&&s.indexOf('+')>=0)s=s.replace(/\+/g,' ');
+  return s;
+}
+function readSmsFromUrl(){
+  const found={raw:'',key:''};
+  const pick=params=>{
+    for(const k of ['sms','text','body','content','message','短信']){
+      const v=params.get(k);
+      if(v){found.raw=v;found.key=k;return true}
+    }
+    return false;
+  };
+  try{
+    if(!pick(new URLSearchParams(location.search))){
+      const h=location.hash.replace(/^#\/?/,'');
+      if(h)pick(new URLSearchParams(h));
+    }
+  }catch(e){}
+  return found;
+}
+function saveDiag(d){
+  try{
+    const prev=JSON.parse(localStorage.getItem(DIAG_KEY)||'{}');
+    localStorage.setItem(DIAG_KEY,JSON.stringify(Object.assign(prev,d,{at:Date.now()})));
+  }catch(e){}
+}
+function showAutoResult(ok,title,desc,actions){
+  $('arIco').textContent=ok?'✓':'!';
+  $('arTitle').textContent=title;
+  $('arDesc').textContent=desc||'';
+  $('arActions').innerHTML=(actions||[]).map(a=>'<button onclick="'+a.fn+'">'+esc(a.label)+'</button>').join('');
+  const box=$('autoResult');
+  box.classList.toggle('err',!ok);
+  box.classList.add('show');
+  clearTimeout(showAutoResult._t);
+  showAutoResult._t=setTimeout(()=>box.classList.remove('show'),ok?12000:30000);
+}
+function hideAutoResult(){$('autoResult').classList.remove('show')}
+function retryAutoImport(){hideAutoResult();window.location.reload()}
+function copyAutoRaw(){
+  let d={};try{d=JSON.parse(localStorage.getItem(DIAG_KEY)||'{}')}catch(e){}
+  const text=d.decoded||d.raw||'';
+  if(!text){toast('没有可复制的短信内容');return}
+  copyText(text);
+}
+function handleUrlImport(){
+  const got=readSmsFromUrl();
+  if(!got.raw)return;
+  const decoded=tryDecode(got.raw);
+  const isStandalone=(window.navigator.standalone===true)||matchMedia('(display-mode: standalone)').matches;
+  saveDiag({raw:got.raw,decoded:decoded,param:got.key,standalone:isStandalone,ua:navigator.userAgent});
+  if(!state.account)state.account={key:'wx_local_demo',name:'微信用户'};
+  const items=parseSms(decoded);
+  let added=0;const keys=new Set(state.parcels.map(p=>p.dedupKey));
+  for(const p of items){if(keys.has(p.dedupKey))continue;keys.add(p.dedupKey);state.parcels.unshift(p);added++}
+  save();renderAll();
+  const preview=(decoded||'').replace(/\s+/g,' ').slice(0,90);
+  if(items.length){
+    const warn=isStandalone?'':'（若在 Safari 中打开而主屏幕 App 看不到，请用下方按钮复制后粘贴导入）';
+    showAutoResult(true,'已自动导入 '+added+' 个包裹',preview+warn,
+      added?[{label:'查看包裹',fn:"go('list')"}]:[{label:'复制短信',fn:'copyAutoRaw()'}]);
+    saveDiag({parsed:items.length,added:added});
+  }else{
+    showAutoResult(false,'收到短信，但没识别出快递',
+      '来源参数 ?'+got.key+'= ，解码后：'+(preview||'(空)'),
+      [{label:'复制短信',fn:'copyAutoRaw()'},{label:'打开诊断',fn:"showDiag()"}]);
+    saveDiag({parsed:0,added:0,fail:true});
+  }
+  // 清掉 URL 参数，防止刷新后重复导入 / 页面被缓存
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+}
+function showDiag(){
+  let d={};try{d=JSON.parse(localStorage.getItem(DIAG_KEY)||'{}')}catch(e){}
+  const isStandalone=(window.navigator.standalone===true)||matchMedia('(display-mode: standalone)').matches;
+  const fmt=t=>t?new Date(t).toLocaleString('zh-CN'):'—';
+  $('sheetTitle').textContent='快捷指令自动化诊断';
+  $('sheetDesc').textContent='这里显示最近一次自动化交给本 App 的短信内容，便于排查。';
+  $('sheetTip').style.display='none';$('pasteBtn').style.display='none';
+  let box=$('diagBox');
+  if(!box){box=document.createElement('div');box.id='diagBox';box.className='diag-box';$('smsText').parentNode.insertBefore(box,$('smsText'))}
+  if(!d.raw){
+    box.innerHTML='<b class="bad">还没有收到过自动化导入。</b><br>请检查：① 自动化是否开启且「运行前询问」已关闭；② URL 是否带 <b>?sms=</b>；③ 短信内容是否经过「URL 编码」。';
+  }else{
+    box.innerHTML='<b>时间：</b>'+fmt(d.at)+'<br>'+
+      '<b>打开环境：</b>'+(d.standalone?'主屏幕 App（独立存储）':'Safari 浏览器')+' · 当前：'+(isStandalone?'主屏幕 App':'Safari 浏览器')+'<br>'+
+      '<b>网址参数：</b>?'+esc(d.param||'')+'=<br>'+
+      '<b>收到的原文：</b>'+esc(String(d.raw).slice(0,180))+'<br>'+
+      '<b>解码之后：</b>'+esc(String(d.decoded||'').slice(0,300))+'<br>'+
+      '<b>解析结果：</b>'+(d.fail?'<span class="bad">未识别到快递</span>':('识别 '+d.parsed+' 个，新增 '+d.added+' 个'))+'<br>'+
+      '<b>提示：</b>若解码之后仍是 %XX 样式，说明被二次编码；本版本已自动处理。若原文是英文描述而非短信，请在快捷指令里选「信息内容」而不是「快捷指令输入」。';
+  }
+  $('smsText').style.display='none';
+  $('mask').classList.add('open');$('sheet').classList.add('open');
 }
 
 /* ============ 渲染 ============ */
@@ -699,8 +830,9 @@ function iconHTML(){
   $('searchIcon').innerHTML=I.search;$('backIcon').innerHTML=I.back;$('shareIcon').innerHTML=I.share;
   $('t1').innerHTML=I.home;$('t2').innerHTML=I.box;$('t3').innerHTML=I.chart;$('t4').innerHTML=I.user;
   $('riMsg').innerHTML=I.msg;$('riShare').innerHTML=I.share;$('riDown').innerHTML=I.down;$('riUp').innerHTML=I.up;
-  $('riTrash').innerHTML=I.trash;$('riLogout').innerHTML=I.logout;$('ar1').innerHTML=I.right;$('ar2').innerHTML=I.right;
-  $('ar3').innerHTML=I.right;$('ar4').innerHTML=I.right;$('ar5').innerHTML=I.right;$('ar6').innerHTML=I.right;
+  $('riTrash').innerHTML=I.trash;$('riLogout').innerHTML=I.logout;$('riDiag').innerHTML=I.shield;
+  $('ar1').innerHTML=I.right;$('ar2').innerHTML=I.right;
+  $('ar3').innerHTML=I.right;$('ar4').innerHTML=I.right;$('ar5').innerHTML=I.right;$('ar6').innerHTML=I.right;$('ar7').innerHTML=I.right;
   $('bLock').innerHTML=I.lock;$('bSms').innerHTML=I.msg;$('bArchive').innerHTML=I.shield;
 }
 function statusClass(s){return {'派送中':'s-deliver','待取件':'s-pickup','运输中':'s-transit','已签收':'s-signed','已揽收':'s-signed','异常':'s-exception'}[s]||'s-transit'}
@@ -831,6 +963,9 @@ iconHTML();
 if(state.account)$('login').classList.remove('show');
 renderAll();
 handleUrlImport();
+// iOS 从后台/返回缓存恢复页面时不一定重新执行脚本，补一次 URL 检查
+window.addEventListener('pageshow',()=>{if(readSmsFromUrl().raw)handleUrlImport()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&readSmsFromUrl().raw)handleUrlImport()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
